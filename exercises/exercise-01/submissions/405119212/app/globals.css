@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f7f8fc;
+  --foreground: #1f2937;
+  --muted: #8992a4;
+  --brand: #5369dc;
+}
+
+* { box-sizing: border-box; }
+html { min-height: 100%; background: var(--background); }
+body { margin: 0; color: var(--foreground); background: var(--background); font-family: Tahoma, Arial, sans-serif; }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+::selection { background: #dce2ff; }
+
+@layer components {
+  .nav-link { @apply flex h-10 items-center gap-3 rounded-xl px-3 text-[11px] font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-800; }
+  .nav-link.active { @apply bg-indigo-50 font-bold text-indigo-700; }
+}
+
+.category-icon { display: grid; width: 36px; height: 36px; flex: none; place-items: center; border-radius: 12px; font-size: 17px; font-weight: 700; }
+.category-icon.small { width: 28px; height: 28px; border-radius: 9px; font-size: 13px; }
+.category-icon.blue { background: #eff6ff; color: #0284c7; }
+.category-icon.amber { background: #fffbeb; color: #d97706; }
+.category-icon.violet { background: #f5f3ff; color: #7c3aed; }
+.category-icon.rose { background: #fff1f2; color: #e11d48; }
