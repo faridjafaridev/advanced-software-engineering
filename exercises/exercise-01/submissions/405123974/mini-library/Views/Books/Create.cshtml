@@ -1,0 +1,66 @@
+﻿@model mini_library.Models.ViewModels.CreateBookViewModel
+
+@{
+    ViewData["Title"] = "افزودن کتاب جدید";
+}
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+<div class="container w-50 mt-4">
+
+    <h2 class="mb-4">افزودن کتاب جدید</h2>
+
+    <form asp-controller="Books"
+          asp-action="Create"
+          method="post">
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3">
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label">عنوان</label>
+
+            <input asp-for="Title" class="form-control" />
+
+            <span asp-validation-for="Title"
+                  class="text-danger">
+            </span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Author" class="form-label">نویسنده</label>
+
+            <input asp-for="Author" class="form-control" />
+
+            <span asp-validation-for="Author"
+                  class="text-danger">
+            </span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Category" class="form-label">دسته‌بندی</label>
+
+            <input asp-for="Category" class="form-control" />
+
+            <span asp-validation-for="Category"
+                  class="text-danger">
+            </span>
+        </div>
+
+        <div>
+            <button type="submit" class="btn btn-success">
+                افزودن
+            </button>
+
+            <a asp-controller="Books"
+               asp-action="Index"
+               class="btn btn-secondary">
+                لغو
+            </a>
+        </div>
+
+    </form>
+
+</div>

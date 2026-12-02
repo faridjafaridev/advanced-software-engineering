@@ -1,0 +1,13 @@
+# build output
+bin/
+obj/
+.vs/
+*.user
+
+# node
+web/node_modules/
+web/.build/
+web/.shots/
+
+# NOT ignored: web/dist — it is committed so the .NET solution builds
+# on a machine with no Node installed. See web/build.mjs.

@@ -1,0 +1,69 @@
+﻿@model mini_library.Models.ViewModels.BorrowBookViewModel
+
+@{
+    ViewData["Title"] = "امانت کتاب";
+}
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+<div class="container w-50 mt-4">
+
+    <h2 class="mb-4">امانت کتاب</h2>
+
+    <form asp-controller="Borrows"
+          asp-action="Create"
+          method="post">
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3">
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="BookId" class="form-label">
+                انتخاب کتاب
+            </label>
+
+            <select asp-for="BookId"
+                    asp-items="ViewBag.AvailableBooks"
+                    class="form-select">
+
+                <option value="">-- کتاب را انتخاب کنید --</option>
+
+            </select>
+
+            <span asp-validation-for="BookId"
+                  class="text-danger">
+            </span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="BorrowerName"
+                   class="form-label">
+                نام امانت گیرنده
+            </label>
+
+            <input asp-for="BorrowerName"
+                   class="form-control"
+                   placeholder="نام امانت گیرنده را وارد کنید" />
+
+            <span asp-validation-for="BorrowerName"
+                  class="text-danger">
+            </span>
+        </div>
+
+        <div>
+            <button type="submit" class="btn btn-success">
+                تایید امانت
+            </button>
+
+            <a asp-controller="Borrows"
+               asp-action="Index"
+               class="btn btn-secondary">
+                لغو
+            </a>
+        </div>
+
+    </form>
+
+</div>
