@@ -1,0 +1,90 @@
+﻿@model IReadOnlyList<mini_library.Models.Book>
+
+@{
+    ViewData["Title"] = "لیست کتاب‌ها";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>کتاب‌ها</h2>
+
+        <a asp-controller="Books"
+           asp-action="Create"
+           class="btn btn-primary">
+            افزودن کتاب جدید
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>عنوان</th>
+                    <th>نویسنده</th>
+                    <th>دسته‌بندی</th>
+                    <th>وضعیت</th>
+                    <th>عملیات‌ها</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-4">
+                            هیچ کتابی موجود نیست
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var book in Model)
+                    {
+                        <tr>
+                            <td>@book.Id</td>
+                            <td>@book.Title</td>
+                            <td>@book.Author</td>
+                            <td>@book.Category</td>
+
+                            <td>
+                                @if (book.IsAvailable)
+                                {
+                                    <span class="badge bg-success">
+                                        موجود
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        امانت‌گرفته‌شده
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                <a asp-controller="Books"
+                                asp-action="Edit"
+                                asp-route-id="@book.Id"
+                                class="btn btn-sm btn-warning">
+                                    ویرایش
+                                </a>
+
+                                <a asp-controller="Books"
+                                asp-action="Delete"
+                                asp-route-id="@book.Id"
+                                class="btn btn-sm btn-danger">
+                                    حذف
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
