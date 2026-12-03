@@ -1,0 +1,16 @@
+{% extends "store/base.html" %}
+
+{% block title %}ویرایش {{ shoe.name }} | فروشگاه کفش{% endblock %}
+
+{% block content %}
+<h1>ویرایش کفش: {{ shoe.name }}</h1>
+
+<div class="card form-card">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">ذخیره تغییرات</button>
+        <a href="{% url 'store:sell_shoe' %}">انصراف</a>
+    </form>
+</div>
+{% endblock %}
