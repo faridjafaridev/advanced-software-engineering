@@ -1,0 +1,24 @@
+{% extends "store/base.html" %}
+
+{% block title %}سفارش ثبت شد | فروشگاه کفش{% endblock %}
+
+{% block content %}
+<h1>سفارش شما با موفقیت ثبت شد</h1>
+
+<div class="card">
+    <p><strong>شماره سفارش:</strong> #{{ order.pk }}</p>
+    <p><strong>نام مشتری:</strong> {{ order.customer_name }}</p>
+    <p><strong>شماره تماس:</strong> {{ order.phone }}</p>
+    <p><strong>آدرس:</strong> {{ order.address }}</p>
+    <p><strong>مبلغ کل:</strong> {{ order.total_price }} تومان</p>
+
+    <h3>کفش‌های سفارش</h3>
+    <ul>
+        {% for item in order.items.all %}
+            <li>{{ item.shoe.name }} (سایز {{ item.size }}) × {{ item.quantity }} = {{ item.subtotal }} تومان</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<p><a href="{% url 'store:shoe_list' %}">بازگشت به صفحه اصلی</a></p>
+{% endblock %}

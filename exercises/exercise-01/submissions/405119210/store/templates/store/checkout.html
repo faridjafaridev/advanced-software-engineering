@@ -1,0 +1,26 @@
+{% extends "store/base.html" %}
+
+{% block title %}ثبت سفارش | فروشگاه کفش{% endblock %}
+
+{% block content %}
+<h1>تکمیل سفارش</h1>
+
+<div class="card">
+    <h3>خلاصه سبد خرید</h3>
+    <ul>
+        {% for item in items %}
+            <li>{{ item.shoe.name }} (سایز {{ item.size }}) × {{ item.quantity }} = {{ item.subtotal }} تومان</li>
+        {% endfor %}
+    </ul>
+    <p><strong>مبلغ قابل پرداخت: {{ total_price }} تومان</strong></p>
+</div>
+
+<div class="card form-card">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">ثبت نهایی سفارش</button>
+        <a href="{% url 'store:cart_detail' %}">بازگشت به سبد خرید</a>
+    </form>
+</div>
+{% endblock %}

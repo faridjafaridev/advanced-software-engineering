@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}فروشگاه کفش{% endblock %}</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Tahoma, Arial, sans-serif;
+            background-color: #f6f7f9;
+            color: #222;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 20px 16px;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+        a {
+            color: #1f4e79;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: #fff;
+            border: 1px solid #e1e4e8;
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+        }
+        .brand {
+            font-size: 17px;
+            font-weight: bold;
+        }
+        nav {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        nav a {
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        nav a:hover {
+            background: #eef2f6;
+            text-decoration: none;
+        }
+        h1, h2, h3 {
+            margin-top: 0;
+            color: #1a202c;
+        }
+        .msg {
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            border: 1px solid #cbd5e0;
+            border-radius: 5px;
+            background: #edf2f7;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 14px;
+        }
+        .card {
+            background: #fff;
+            border: 1px solid #e1e4e8;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+        .grid .card {
+            margin-bottom: 0;
+        }
+        .price {
+            font-weight: bold;
+            color: #2b6cb0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border: 1px solid #e1e4e8;
+            margin-bottom: 16px;
+        }
+        th, td {
+            border: 1px solid #e1e4e8;
+            padding: 10px;
+            text-align: right;
+        }
+        th {
+            background: #f1f4f8;
+        }
+        input, select, textarea {
+            padding: 7px 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+        .form-card input[type="text"],
+        .form-card input[type="number"],
+        .form-card select,
+        .form-card textarea {
+            width: 100%;
+            margin-top: 4px;
+        }
+        button, .btn {
+            display: inline-block;
+            padding: 7px 14px;
+            background: #2b547e;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 13px;
+        }
+        button:hover, .btn:hover {
+            background: #1f4060;
+            text-decoration: none;
+        }
+        .btn-danger {
+            background: #b83232;
+        }
+        .btn-danger:hover {
+            background: #962626;
+        }
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand"><a href="{% url 'store:shoe_list' %}">فروشگاه کفش</a></div>
+        <nav>
+            <a href="{% url 'store:shoe_list' %}">خرید کفش</a>
+            <a href="{% url 'store:sell_shoe' %}">افزودن کفش</a>
+            <a href="{% url 'store:sales_list' %}">فروش‌ها</a>
+            <a href="{% url 'store:cart_detail' %}">سبد خرید ({{ cart_count|default:0 }})</a>
+        </nav>
+    </header>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="msg">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

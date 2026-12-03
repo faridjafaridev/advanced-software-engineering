@@ -1,0 +1,37 @@
+{% extends "store/base.html" %}
+
+{% block title %}{{ shoe.name }} | فروشگاه کفش{% endblock %}
+
+{% block content %}
+<p><a href="{% url 'store:shoe_list' %}">بازگشت به لیست</a></p>
+
+<div class="card">
+    <h1>{{ shoe.name }}</h1>
+    <p><strong>برند:</strong> {{ shoe.brand }}</p>
+    <p><strong>دسته‌بندی:</strong> {{ shoe.category.name }}</p>
+    <p><strong>قیمت:</strong> {{ shoe.price }} تومان</p>
+    <p><strong>موجودی:</strong> {{ shoe.stock }}</p>
+    {% if shoe.description %}
+        <p>{{ shoe.description }}</p>
+    {% endif %}
+
+    {% if shoe.stock > 0 %}
+        <form method="post" action="{% url 'store:add_to_cart' shoe.pk %}">
+            {% csrf_token %}
+            <label for="size">سایز:</label>
+            <select name="size" id="size" required>
+                {% for s in sizes %}
+                    <option value="{{ s }}">{{ s }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="quantity">تعداد:</label>
+            <input type="number" name="quantity" id="quantity" value="1" min="1" max="{{ shoe.stock }}" required>
+
+            <button type="submit">افزودن به سبد خرید</button>
+        </form>
+    {% else %}
+        <p><strong>ناموجود</strong></p>
+    {% endif %}
+</div>
+{% endblock %}

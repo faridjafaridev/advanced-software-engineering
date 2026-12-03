@@ -1,0 +1,51 @@
+{% extends "store/base.html" %}
+
+{% block title %}فروش کفش | فروشگاه کفش{% endblock %}
+
+{% block content %}
+<h1>ثبت کفش برای فروش</h1>
+
+<div class="card form-card">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">ثبت کفش</button>
+    </form>
+</div>
+
+<h2>کفش‌های موجود برای فروش</h2>
+{% if shoes %}
+    <table>
+        <thead>
+            <tr>
+                <th>نام</th>
+                <th>برند</th>
+                <th>دسته</th>
+                <th>قیمت</th>
+                <th>موجودی</th>
+                <th>عملیات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for shoe in shoes %}
+                <tr>
+                    <td><a href="{% url 'store:shoe_detail' shoe.pk %}">{{ shoe.name }}</a></td>
+                    <td>{{ shoe.brand }}</td>
+                    <td>{{ shoe.category.name }}</td>
+                    <td>{{ shoe.price }} تومان</td>
+                    <td>{{ shoe.stock }}</td>
+                    <td>
+                        <a href="{% url 'store:edit_shoe' shoe.pk %}">ویرایش</a>
+                        <form method="post" action="{% url 'store:delete_shoe' shoe.pk %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-danger">حذف</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>هنوز کفشی ثبت نشده است.</p>
+{% endif %}
+{% endblock %}

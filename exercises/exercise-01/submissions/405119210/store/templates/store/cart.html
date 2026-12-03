@@ -1,0 +1,54 @@
+{% extends "store/base.html" %}
+
+{% block title %}سبد خرید | فروشگاه کفش{% endblock %}
+
+{% block content %}
+<h1>سبد خرید</h1>
+
+{% if items %}
+    <table>
+        <thead>
+            <tr>
+                <th>محصول</th>
+                <th>سایز</th>
+                <th>قیمت واحد</th>
+                <th>تعداد</th>
+                <th>جمع</th>
+                <th>حذف</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+                <tr>
+                    <td><a href="{% url 'store:shoe_detail' item.shoe.pk %}">{{ item.shoe.name }}</a></td>
+                    <td>{{ item.size }}</td>
+                    <td>{{ item.shoe.price }} تومان</td>
+                    <td>
+                        <form method="post" action="{% url 'store:update_cart' item.key %}" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.shoe.stock }}" style="width: 60px;">
+                            <button type="submit">تغییر</button>
+                        </form>
+                    </td>
+                    <td>{{ item.subtotal }} تومان</td>
+                    <td>
+                        <form method="post" action="{% url 'store:remove_from_cart' item.key %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-danger">حذف</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p><strong>جمع کل: {{ total_price }} تومان</strong></p>
+    <p>
+        <a href="{% url 'store:checkout' %}"><button type="button">تکمیل سفارش</button></a>
+        <a href="{% url 'store:shoe_list' %}">ادامه خرید</a>
+    </p>
+{% else %}
+    <p>سبد خرید شما خالی است.</p>
+    <p><a href="{% url 'store:shoe_list' %}">مشاهده محصولات</a></p>
+{% endif %}
+{% endblock %}
