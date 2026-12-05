@@ -8,22 +8,23 @@
 
 ## معرفی
 
-این پروژه یک وب‌سرویس ساده REST با خروجی JSON است که با جنگو پیاده‌سازی شده و امکان ساخت، مشاهده، ویرایش و حذف یادداشت‌ها را فراهم می‌کند.
+این پروژه یک وب‌سرویس ساده با جنگو است که خروجی JSON برمی‌گرداند و برای ساخت، مشاهده و حذف یادداشت‌ها استفاده می‌شود.
 
 ## روش اجرای برنامه
 
-ابتدا پیش‌نیازهای پروژه را نصب کنید :
+ابتدا پیش‌نیازها را نصب کنید:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-جدول‌های دیتابیس را بسازید :
+جدول‌های دیتابیس را بسازید:
 
 ```bash
 python manage.py migrate
 ```
-دستور اجرای برنامه :
+
+اجرای برنامه :
 
 ```bash
 python manage.py runserver 8000
@@ -31,15 +32,14 @@ python manage.py runserver 8000
 
 ## مسیرهای وب‌سرویس
 
-- `GET /` — بررسی وضعیت سرویس و لیست مسیرها
-- `GET /api/notes/` — دریافت لیست یادداشت‌ها (پشتیبانی از فیلتر `?done=true` یا `?done=false` و جستجو با `?q=...`)
-- `POST /api/notes/` — ثبت یادداشت جدید با بدنه JSON (`title` اجباری، `body` و `is_done` اختیاری)
+- `GET /` — بررسی فعال بودن سرویس
+- `GET /api/notes/` — دریافت لیست یادداشت‌ها
+- `POST /api/notes/` — ثبت یادداشت جدید (`title` و `body` در قالب JSON)
 - `GET /api/notes/<id>/` — مشاهده یک یادداشت
-- `PUT /api/notes/<id>/` یا `PATCH /api/notes/<id>/` — ویرایش یادداشت
-- `DELETE /api/notes/<id>/` — حذف یادداشت
+- `DELETE /api/notes/<id>/` — حذف یک یادداشت
 
 ## نمونه درخواست با curl
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/notes/ -H "Content-Type: application/json" -d "{\"title\": \"خرید کتاب\", \"body\": \"کتاب مهندسی نرم‌افزار\"}"
+curl -X POST http://127.0.0.1:8000/api/notes/ -H "Content-Type: application/json" -d "{\"title\": \"خرید کتاب\", \"body\": \"کتاب جنگو\"}"
 ```
