@@ -1,0 +1,174 @@
+:root{
+    --paper:#eef2f6;
+    --paper-2:#e2e8f0;
+    --ink:#172236;
+    --steel:#3f4a5c;
+    --slate:#353b48;
+    --sky:#3c6fd0;
+    --crane:#f2a900;
+    --line:rgba(23,34,54,.16);
+    --grid:rgba(60,111,208,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:5rem}
+body{
+    margin:0;
+    font-family:'Vazirmatn',Tahoma,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.95;
+    -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+h1,h2,h3{line-height:1.35;margin:0}
+p{margin:0 0 1rem}
+.container{width:min(1120px,100% - 2.5rem);margin-inline:auto}
+
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.skip{position:absolute;inset-inline-start:1rem;top:-4rem;background:var(--ink);color:#fff;padding:.5rem 1rem;z-index:50}
+.skip:focus{top:1rem}
+
+/* ───── Header ───── */
+.site-header{border-bottom:1px solid var(--line);background:rgba(238,242,246,.92);position:sticky;top:0;z-index:20;backdrop-filter:blur(6px)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:64px}
+.brand{display:flex;align-items:center;gap:.65rem;font-weight:800;text-decoration:none;font-size:1.05rem}
+.bar nav{display:flex;gap:1.6rem;font-size:.95rem}
+.bar nav a{text-decoration:none;color:var(--steel);padding:.25rem 0;border-bottom:2px solid transparent}
+.bar nav a:hover{color:var(--ink);border-bottom-color:var(--crane)}
+
+/* ───── Hero ───── */
+.hero{
+    padding:4.5rem 0 5.5rem;
+    background-image:
+        linear-gradient(var(--grid) 1px,transparent 1px),
+        linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:32px 32px;
+    border-bottom:1px solid var(--line);
+}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:3rem;align-items:center}
+.hero h1{font-size:clamp(2.2rem,5.2vw,3.9rem);font-weight:900;letter-spacing:-.01em}
+.teacher-line{
+    display:inline-block;
+    margin:1.4rem 0 1.2rem;
+    padding:.2rem 1rem .2rem 0;
+    border-inline-start:5px solid var(--crane);
+    padding-inline-start:1rem;
+    font-size:1.35rem;font-weight:700;color:var(--steel);
+}
+.lead{font-size:1.1rem;color:var(--steel);max-width:34em}
+.actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.8rem}
+
+.btn{
+    display:inline-flex;align-items:center;gap:.6rem;
+    padding:.75rem 1.5rem;font:inherit;font-weight:700;
+    text-decoration:none;border:2px solid var(--ink);border-radius:4px;
+    transition:background .15s,color .15s,transform .15s;
+}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{background:var(--sky);border-color:var(--sky)}
+.btn-ghost{background:transparent}
+.btn-ghost:hover{background:var(--ink);color:#fff}
+.btn-accent{background:var(--crane);border-color:var(--crane);color:#1b1500}
+.btn-accent:hover{background:#ffc22e;border-color:#ffc22e}
+
+/* blueprint drawing */
+.blueprint{margin:0}
+.blueprint svg{width:100%;height:auto;display:block}
+.blueprint text{font-family:inherit}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.2s ease-out forwards}
+.d1{animation-delay:.2s}.d2{animation-delay:.4s}.d3{animation-delay:.6s}
+.d4{animation-delay:.9s}.d5{animation-delay:1s}
+.fade{opacity:0;animation:fade .6s ease-out 1.3s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{to{opacity:1}}
+
+/* ───── Sections ───── */
+.section{padding:5rem 0}
+.section-tint{background:var(--paper-2);border-block:1px solid var(--line)}
+.section h2,.book h2{font-size:clamp(1.6rem,3.2vw,2.3rem);font-weight:800}
+.section-lead{color:var(--steel);max-width:40em;margin:.8rem 0 2.5rem}
+
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem}
+.steps li{border-top:3px solid var(--ink);padding-top:1rem}
+.steps .n{
+    display:inline-grid;place-items:center;width:2.2rem;height:2.2rem;
+    background:var(--crane);font-weight:800;margin-bottom:.6rem;
+}
+.steps h3{font-size:1.15rem;margin-bottom:.3rem}
+.steps p{color:var(--steel);font-size:.97rem;margin:0}
+
+/* ───── Project cards ───── */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.25rem}
+.card{
+    display:flex;flex-direction:column;gap:.4rem;
+    background:#fff;border:1px solid var(--line);border-radius:6px;
+    padding:1.4rem;text-decoration:none;
+    transition:border-color .15s,transform .15s;
+}
+a.card:hover{border-color:var(--crane);transform:translateY(-3px)}
+.card h3{font-size:1.2rem}
+.card p{color:var(--steel);font-size:.95rem;margin:0}
+.card-link{margin-top:auto;padding-top:.8rem;font-weight:700;color:var(--sky)}
+.card-next{background:transparent;border:2px dashed var(--steel);opacity:.8}
+.card-soon{background:rgba(255,255,255,.5)}
+.chip{align-self:flex-start;font-size:.78rem;font-weight:700;padding:.05rem .7rem;border:1px solid var(--steel);border-radius:99px;color:var(--steel)}
+.chip-ready{background:var(--crane);border-color:var(--crane);color:#1b1500}
+.empty{grid-column:1/-1;color:var(--steel)}
+
+/* ───── Book ───── */
+.book{background:var(--slate);color:#eef2f6;padding:5.5rem 0}
+.book-grid{display:grid;grid-template-columns:340px 1fr;gap:4rem;align-items:center}
+.book-cover img{
+    width:100%;border-radius:3px;
+    box-shadow:0 35px 60px -25px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08);
+}
+.book-sub{direction:ltr;text-align:right;color:#b9c3d3;margin:.4rem 0 1.4rem;font-size:.95rem}
+.book-text p{color:#d6dce7;max-width:40em}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem 2rem;margin:1.6rem 0;padding:1.2rem 0;border-block:1px solid rgba(255,255,255,.18)}
+.facts div{display:flex;flex-direction:column}
+.facts dt{font-size:.85rem;color:#a7b2c4}
+.facts dd{margin:0;font-weight:700}
+.parts-title{margin-bottom:.4rem}
+.parts{margin:0 0 2rem;padding-inline-start:1.4rem;color:#d6dce7}
+.parts li::marker{color:var(--crane);font-weight:700}
+
+/* ───── Footer ───── */
+.site-footer{background:var(--ink);color:#c9d1de;padding-top:3.5rem;font-size:.95rem}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:2.5rem;padding-bottom:2.5rem}
+.foot-title{color:#fff;font-weight:800;margin-bottom:.6rem}
+.site-footer ul{list-style:none;margin:0;padding:0}
+.site-footer li{margin-bottom:.3rem}
+.site-footer a{text-decoration:none}
+.site-footer a:hover{color:var(--crane)}
+.teacher{color:var(--crane);font-weight:700}
+.foot-dl{display:inline-block;border-bottom:2px solid var(--crane);font-weight:700}
+.copy{border-top:1px solid rgba(255,255,255,.14);padding:1.1rem 0;font-size:.85rem;color:#8e9ab0}
+
+/* ───── inner project pages ───── */
+.page-head{padding:4rem 0;background:var(--paper)}
+.page-head h1{font-size:2.2rem;font-weight:800;margin:.8rem 0}
+.back{color:var(--sky);text-decoration:none;font-weight:700}
+
+/* ───── Responsive ───── */
+@media (max-width:900px){
+    .hero-grid,.book-grid{grid-template-columns:1fr;gap:2.5rem}
+    .blueprint{max-width:420px}
+    .steps{grid-template-columns:repeat(2,1fr)}
+    .book-cover{max-width:260px}
+    .foot-grid{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+    .bar nav{gap:1rem;font-size:.85rem}
+    .brand span{display:none}
+    .steps{grid-template-columns:1fr}
+    .facts{grid-template-columns:1fr}
+    .hero{padding:3rem 0 4rem}
+    .section,.book{padding:3.5rem 0}
+}
+@media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .draw{animation:none;stroke-dashoffset:0}
+    .fade{animation:none;opacity:1}
+    .btn,.card{transition:none}
+}
