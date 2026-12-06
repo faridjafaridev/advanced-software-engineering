@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تحلیل‌گر متن</title>
+  <style>
+    @font-face {
+      font-family: Vazirmatn;
+      src: url("assets/vazirmatn.woff2") format("woff2");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    :root {
+      font: 16px/1.65 Vazirmatn, system-ui, sans-serif;
+      color: #172e27;
+      background: #f5f4ec;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(940px, calc(100% - 2rem)); margin: clamp(2rem, 8vw, 6rem) auto; }
+    header { margin-bottom: 1.5rem; }
+    h1 { margin: 0; font-size: clamp(2.5rem, 7vw, 4.5rem); font-weight: 800; line-height: 1.2; }
+    h2 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+    a { color: #28614f; text-underline-offset: .2em; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; align-items: start; }
+    .panel { padding: clamp(1rem, 3vw, 1.5rem); background: #fffefa; border: 1px solid #d5dacd; border-radius: 12px; }
+    label { display: block; margin-bottom: .65rem; font-weight: 650; }
+    textarea { display: block; width: 100%; min-height: 260px; resize: vertical; padding: 1rem; font: inherit; color: inherit; background: #fff; border: 1px solid #aeb9af; border-radius: 8px; }
+    textarea:placeholder-shown { direction: rtl; text-align: right; }
+    button { margin-top: 1rem; padding: .7rem 1.2rem; font: inherit; font-weight: 650; color: #fff; background: #18523e; border: 0; border-radius: 7px; cursor: pointer; }
+    button:hover { background: #24674f; }
+    button:disabled { opacity: .65; cursor: wait; }
+    :focus-visible { outline: 2px solid #28614f; outline-offset: 3px; }
+    #error, #startup-help { margin: .75rem 0 0; color: #8d2923; }
+    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem; margin: 1rem 0 1.5rem; }
+    .metrics div { padding: .75rem; border-radius: 8px; background: #edf2e8; }
+    .metrics dt { color: #3c5449; font-size: .9rem; }
+    .metrics dd { margin: .25rem 0 0; font-size: 1.65rem; font-weight: 650; overflow-wrap: anywhere; }
+    h3 { margin: 0; font-size: 1rem; }
+    ol { display: grid; gap: .75rem; padding: 0; list-style: none; }
+    .bar-label { display: flex; justify-content: space-between; gap: .75rem; margin-bottom: .3rem; font-size: .9rem; }
+    .bar-label span:first-child { overflow-wrap: anywhere; }
+    .track { height: .45rem; border-radius: 6px; background: #e4eae0; }
+    .bar { height: 100%; border-radius: inherit; background: #387c5d; }
+    #empty { margin-bottom: 0; color: #3c5449; }
+    @media (max-width: 700px) { .workspace { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>تحلیل‌گر متن</h1>
+    </header>
+    <div class="workspace">
+      <form class="panel" id="analyzer-form">
+        <label for="text">متن ورودی</label>
+        <textarea id="text" name="text" dir="auto" placeholder="متن خود را اینجا بنویسید یا جای‌گذاری کنید"></textarea>
+        <button type="submit">تحلیل متن</button>
+        <p id="startup-help" hidden>سرور FastAPI را اجرا کنید، سپس <a href="http://127.0.0.1:8000/">صفحهٔ برنامه</a> را باز کنید.</p>
+        <p id="error" role="alert" hidden></p>
+      </form>
+      <section class="panel" aria-labelledby="results-title" aria-live="polite">
+        <h2 id="results-title">نتایج</h2>
+        <dl class="metrics">
+          <div><dt>کلمه‌ها</dt><dd id="word-count">—</dd></div>
+          <div><dt>نویسه‌ها</dt><dd id="character-count">—</dd></div>
+        </dl>
+        <h3>پرتکرارترین کلمه‌ها</h3>
+        <ol id="frequencies"></ol>
+        <p id="empty" hidden>کلمه‌ای پیدا نشد.</p>
+      </section>
+    </div>
+  </main>
+  <script>
+    const form = document.querySelector("#analyzer-form");
+    const input = document.querySelector("#text");
+    const button = form.querySelector("button");
+    const error = document.querySelector("#error");
+    const frequencies = document.querySelector("#frequencies");
+    const empty = document.querySelector("#empty");
+    const numbers = new Intl.NumberFormat("fa-IR");
+    const openedAsFile = window.location.protocol === "file:";
+
+    if (openedAsFile) {
+      document.querySelector("#startup-help").hidden = false;
+      button.disabled = true;
+    }
+
+    function showResults(result) {
+      document.querySelector("#word-count").textContent = numbers.format(result.word_count);
+      document.querySelector("#character-count").textContent = numbers.format(result.character_count);
+      frequencies.replaceChildren();
+      empty.hidden = result.top_words.length > 0;
+      const maximum = result.top_words[0]?.count;
+
+      for (const { word, count } of result.top_words) {
+        const row = document.createElement("li");
+        const label = document.createElement("div");
+        const wordLabel = document.createElement("span");
+        const countLabel = document.createElement("span");
+        label.className = "bar-label";
+        wordLabel.dir = "auto";
+        wordLabel.textContent = word;
+        countLabel.textContent = numbers.format(count);
+        label.append(wordLabel, countLabel);
+
+        const track = document.createElement("div");
+        const bar = document.createElement("div");
+        track.className = "track";
+        track.setAttribute("aria-hidden", "true");
+        bar.className = "bar";
+        bar.style.width = `${100 * count / maximum}%`;
+        track.append(bar);
+        row.append(label, track);
+        frequencies.append(row);
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (openedAsFile) return;
+      button.disabled = true;
+      error.hidden = true;
+
+      let response;
+      try {
+        response = await fetch("/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: input.value }),
+        });
+        if (!response.ok) {
+          error.textContent = response.status === 404 || response.status === 405
+            ? "مسیر تحلیل پیدا نشد. صفحهٔ برنامه را از نشانی سرور FastAPI باز کنید."
+            : `سرور تحلیل خطای ${numbers.format(response.status)} را برگرداند. جزئیات را در ترمینال FastAPI بررسی کنید.`;
+          error.hidden = false;
+          return;
+        }
+        showResults(await response.json());
+      } catch {
+        error.textContent = response
+          ? "پاسخ سرور قابل خواندن نبود. بررسی کنید که صفحه از طریق FastAPI باز شده باشد."
+          : "ارتباط با FastAPI برقرار نشد. سرور را اجرا و صفحه را دوباره بارگذاری کنید.";
+        error.hidden = false;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
