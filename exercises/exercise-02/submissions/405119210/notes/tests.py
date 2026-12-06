@@ -1,5 +1,3 @@
-import json
-
 from django.test import TestCase
 from django.urls import reverse
 
@@ -15,44 +13,31 @@ class NotesApiTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertIn('message', resp.json())
 
-    def test_get_and_create_notes(self):
+    def test_list_and_add_note_via_get(self):
         resp = self.client.get(reverse('notes_view'))
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(len(resp.json()['notes']), 1)
 
-        bad_resp = self.client.post(
-            reverse('notes_view'),
-            data='{bad',
-            content_type='application/json',
-        )
-        self.assertEqual(bad_resp.status_code, 400)
-
-        empty_resp = self.client.post(
-            reverse('notes_view'),
-            data=json.dumps({'title': ''}),
-            content_type='application/json',
-        )
+        empty_resp = self.client.get(reverse('add_note'), {'title': ''})
         self.assertEqual(empty_resp.status_code, 400)
 
-        ok_resp = self.client.post(
-            reverse('notes_view'),
-            data=json.dumps({'title': 'تمرین دوم', 'body': 'وب‌سرویس ساده'}),
-            content_type='application/json',
+        ok_resp = self.client.get(
+            reverse('add_note'),
+            {'title': 'تمرین دوم', 'body': 'وب‌سرویس ساده'},
         )
         self.assertEqual(ok_resp.status_code, 201)
+        self.assertEqual(ok_resp.json()['title'], 'تمرین دوم')
         self.assertEqual(Note.objects.count(), 2)
 
-    def test_detail_and_delete_note(self):
-        url = reverse('note_detail', args=[self.note.pk])
-
-        resp = self.client.get(url)
+    def test_detail_and_delete_note_via_get(self):
+        resp = self.client.get(reverse('note_detail', args=[self.note.pk]))
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json()['title'], 'خرید کتاب')
 
-        del_resp = self.client.delete(url)
+        del_resp = self.client.get(reverse('delete_note', args=[self.note.pk]))
         self.assertEqual(del_resp.status_code, 200)
         self.assertTrue(del_resp.json()['deleted'])
         self.assertEqual(Note.objects.count(), 0)
 
-        not_found = self.client.get(reverse('note_detail', args=[999]))
+        not_found = self.client.get(reverse('delete_note', args=[999]))
         self.assertEqual(not_found.status_code, 404)

@@ -8,7 +8,7 @@
 
 ## معرفی
 
-این پروژه یک وب‌سرویس ساده با جنگو است که خروجی JSON برمی‌گرداند و برای ساخت، مشاهده و حذف یادداشت‌ها استفاده می‌شود.
+این پروژه یک وب‌سرویس ساده با جنگو است که خروجی JSON برمی‌گرداند و تمام عملیات آن (مشاهده، ثبت و حذف یادداشت) با درخواست `GET` انجام می‌شود تا به‌راحتی در مرورگر هم قابل تست باشد.
 
 ## روش اجرای برنامه
 
@@ -24,7 +24,7 @@ pip install -r requirements.txt
 python manage.py migrate
 ```
 
-اجرای برنامه :
+سرور را اجرا کنید (در لینوکس/مک می‌توانید از `python3` استفاده کنید):
 
 ```bash
 python manage.py runserver 8000
@@ -34,12 +34,14 @@ python manage.py runserver 8000
 
 - `GET /` — بررسی فعال بودن سرویس
 - `GET /api/notes/` — دریافت لیست یادداشت‌ها
-- `POST /api/notes/` — ثبت یادداشت جدید (`title` و `body` در قالب JSON)
+- `GET /api/notes/add/?title=...&body=...` — ثبت یادداشت جدید (`title` اجباری و `body` اختیاری)
 - `GET /api/notes/<id>/` — مشاهده یک یادداشت
-- `DELETE /api/notes/<id>/` — حذف یک یادداشت
+- `GET /api/notes/delete/<id>/` — حذف یک یادداشت
 
-## نمونه درخواست با curl
+## نمونه تست در مرورگر یا curl
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/notes/ -H "Content-Type: application/json" -d "{\"title\": \"خرید کتاب\", \"body\": \"کتاب جنگو\"}"
+http://127.0.0.1:8000/api/notes/add/?title=خرید%20کتاب&body=کتاب%20جنگو
+http://127.0.0.1:8000/api/notes/
+http://127.0.0.1:8000/api/notes/delete/1/
 ```
