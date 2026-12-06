@@ -1,0 +1,175 @@
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+html,
+body,
+#root{
+  width: 100%;
+  min-height: 100%;
+}
+body{
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+  background: #f4f6fb;
+  direction: rtl;
+  color: #26344a;
+}
+.container{
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.header{
+  width: 100%;
+  background: linear-gradient(135deg,#172b4d,#345b83);
+  color: white;
+  padding: 35px 8%;
+  display: flex;
+  justify-content:space-between;
+  align-items: center ;
+}
+.header1{
+  font-size: 40px;
+  font-weight: 800;
+
+}
+.header p{
+  margin-top: 8px;
+  color:rgb(219, 219, 219);
+  font-size: 20px;
+}
+.header span{
+  font-size: 40px;
+}
+.main-card{
+  width:100%;
+  flex: 1;
+  min-height: 75vh;
+  margin: 0;
+  padding: 70px 8%;
+  background: white;
+  border-radius: 0px;
+  text-align: center;
+}
+.icon{
+  font-size: 55px;
+  margin-bottom: 25px;
+}
+
+.main-card h2{
+  font-size: 25px;
+  color:#c8af0f ;
+  margin-bottom: 15px;
+}
+.main-card > p {
+  color: #7c8e0c;
+  font-size: 14px;
+  }
+  
+  .search-box {
+  display: flex;
+  gap: 12px;
+  margin:35px auto 0;
+  max-width: 750px;
+  }
+  
+  input {
+  flex: 1;
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid #dce2eb;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 15px;
+  outline: none;
+  }
+  
+  input:focus {
+  border-color: #345b83;
+  }
+  
+  button {
+  padding: 15px 35px;
+  border: none;
+  border-radius: 12px;
+  background: #c4bd0d;
+  color: white;
+  font-family: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  transition: 0.3s;
+  }
+  
+  button:hover {
+  background: #42668e;
+  transform: translateY(-2px);
+  }
+  
+  .book-card {
+  margin-top: 30px;
+  padding: 25px;
+  border-radius: 15px;
+  background: #f1f6fb;
+  border: 1px solid #e2ebf5;
+  text-align: right;
+  }
+  
+  .book-card h3 {
+  color: #243b55;
+  font-size: 21px;
+  margin-bottom: 15px;
+  }
+  
+  .book-card p {
+  margin-top: 10px;
+  color: #5e6b7c;
+  }
+  
+  .error {
+  color: #d62828;
+  margin-top: 20px;
+  }
+  
+  @media (max-width: 600px) {
+  .header {
+  flex-direction: column;
+  gap: 15px;
+  text-align: center;
+  }
+  
+  .main-card {
+  padding: 45px 18px;
+  }
+  
+  .search-box {
+  flex-direction: column;
+  }
+  }/*
+  کتابخانه”}
+	•	{
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+html, body, #root {
+width: 100%;
+min-height: 100%;
+}
+
+body {
+font-family: Tahoma, Arial, sans-serif;
+direction: rtl;
+background: #f3f6fb;
+color: #26344a;
+}
+
+.container {
+width: 100%;
+min-height: 100vh;
+display: flex;
+flex-direction: column;
+}
+
