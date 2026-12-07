@@ -1,11 +1,24 @@
-# Exercises
+# Bank Transaction
 
-Place each assignment in its own numbered directory, for example:
+## اطلاعات دانشجو
 
-```text
-exercise-01/
-├── README.md
-└── src/
-```
+- **نام و نام خانوادگی:** [امیررضا روشنی]
+- **شماره دانشجویی:** 405119246
+- **زبان برنامه‌نویسی و نسخه:** C++ و Python
+- **محیط توسعه:** Visual Studio
 
-Each exercise README should explain the goal, requirements, how to run the code, and the submission expectations. Add due dates and language or tool requirements when the instructor provides them.
+## معرفی پروژه
+
+این پروژه برای مدیریت و جمع‌آوری تراکنش‌های بانکی طراحی شده است.
+
+## وابستگی‌ها
+
+- کتابخانه `httplib.h`
+- Python و Flask
+
+## روش اجرای برنامه
+
+۱. ابتدا سرور Python را با اجرای فایل `server.py` راه‌اندازی کنید.
+
+۲. سپس پروژه C++ را در Visual Studio باز و اجرا کنید.
+
