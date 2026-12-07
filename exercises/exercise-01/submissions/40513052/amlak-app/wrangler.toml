@@ -1,0 +1,8 @@
+name = "amlak-app"
+main = "worker.py"
+compatibility_date = "2026-11-30"
+compatibility_flags = ["python_workers", "disable_python_external_sdk"]
+
+[[services]]
+binding = "COMMISSION_SERVICE"
+service = "hw1"
