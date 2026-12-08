@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Director Service</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Director Service 🎬</h1>
+
+        <h2>All Directors</h2>
+
+        <button onclick="getDirectors()">Top Movies</button>
+
+        <ul id="directorList"></ul>
+
+        <hr>
+
+        <h2>Add Your Favorite</h2>
+
+        <form id="directorForm">
+
+            <input type="number" id="directorId"
+                placeholder="Director ID" required>
+
+            <input type="text" id="directorName"
+                placeholder="Director Name" required>
+
+            <input type="text" id="movieTitle"
+                placeholder="Movie Title" required>
+
+            <button type="submit">Add Director</button>
+
+        </form>
+
+        <p id="message"></p>
+
+            <hr>        
+            <h2>Search Movies (OMDb)</h2>
+
+            <input
+                type="text"
+                id="movieSearch"
+                placeholder="Enter movie title"
+            >
+
+            <button onclick="searchMovies()">
+                Search
+            </button>
+
+            <ul id="movieResults"></ul>
+
+            <div id="movieDetails"></div>
+
+
+    </div>
+
+    <script>
+
+        async function getDirectors() {
+
+            const response = await fetch("/directors");
+            const directors = await response.json();
+
+            const list = document.getElementById("directorList");
+
+            list.innerHTML = "";
+
+            directors.forEach(director => {
+
+                const li = document.createElement("li");
+
+                li.textContent = `${director.name} - ${director.title}`;
+
+                list.appendChild(li);
+
+            });
+        }
+
+
+        document.getElementById("directorForm").addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const id = Number(document.getElementById("directorId").value);
+            const name = document.getElementById("directorName").value;
+            const title = document.getElementById("movieTitle").value;
+
+            const response = await fetch("/directors", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    id: id,
+                    name: name,
+                    title: title
+                })
+
+            });
+
+            const result = await response.json();
+
+            document.getElementById("message").textContent = result.message;
+
+            document.getElementById("directorForm").reset();
+
+            getDirectors();
+
+        });
+
+
+
+
+async function searchMovies() {
+    const title = document.getElementById("movieSearch").value;
+
+    if (!title.trim()) {
+        alert("Please enter a movie title");
+        return;
+    }
+
+    const response = await fetch(
+        `/api/movies/search?title=${encodeURIComponent(title)}`
+    );
+
+    const movies = await response.json();
+
+    const list = document.getElementById("movieResults");
+    const details = document.getElementById("movieDetails");
+
+    list.innerHTML = "";
+    details.innerHTML = "";
+
+    if (!response.ok) {
+        list.textContent = movies.message;
+        return;
+    }
+
+    movies.forEach(movie => {
+        const li = document.createElement("li");
+
+        li.textContent = `${movie.Title} (${movie.Year}) `;
+
+        const button = document.createElement("button");
+        button.textContent = "Show Details";
+
+        button.onclick = () => showMovieDetails(movie.imdbID);
+
+        li.appendChild(button);
+        list.appendChild(li);
+    });
+}
+
+
+async function showMovieDetails(imdbID) {
+    const response = await fetch(`/api/movies/${imdbID}`);
+    const movie = await response.json();
+
+    const details = document.getElementById("movieDetails");
+    details.innerHTML = "";
+
+    if (!response.ok) {
+        details.textContent = movie.message;
+        return;
+    }
+
+    details.innerHTML = `
+        <h3>${movie.Title}</h3>
+        <p>Year: ${movie.Year}</p>
+        <p>Director: ${movie.Director}</p>
+        <p>Genre: ${movie.Genre}</p>
+        <p>Actors: ${movie.Actors}</p>
+        <p>Plot: ${movie.Plot}</p>
+    `;
+}
+
+
+    </script>
+
+</body>
+</html>
