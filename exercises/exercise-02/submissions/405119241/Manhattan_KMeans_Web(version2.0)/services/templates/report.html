@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manhattan K-Means | Calculation report</title>
+<style>
+:root { color-scheme: light; --ink:#17243a; --muted:#52647a; --line:#dce4ec; --accent:#176c68; --pale:#eaf5f3; }
+* { box-sizing:border-box; }
+body { margin:0; background:#f2f5f8; color:var(--ink); font:15px/1.55 system-ui, sans-serif; }
+main { max-width:1100px; margin:auto; padding:32px 20px 56px; }
+header { border-bottom:2px solid var(--ink); padding-bottom:18px; margin-bottom:22px; }
+h1 { font-size:clamp(25px,4vw,36px); margin:5px 0; line-height:1.15; }
+h2 { font-size:21px; margin:0 0 12px; } h3 { font-size:16px; margin:22px 0 8px; }
+p { margin:8px 0; } .muted { color:var(--muted); font-size:13px; }
+.eyebrow { font-weight:700; letter-spacing:.12em; font-size:11px; color:var(--accent); }
+section { border:1px solid var(--line); background:white; border-radius:12px; padding:20px; margin:16px 0; }
+.metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:12px; margin:15px 0; }
+.metric { padding:12px; background:#f2f5f8; border-radius:7px; }
+.metric strong { display:block; font-size:23px; line-height:1.3; }
+.table-wrap { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; font-size:14px; }
+th,td { text-align:left; border-bottom:1px solid var(--line); padding:9px 10px; white-space:nowrap; }
+th { background:#f2f5f8; font-size:12px; color:var(--muted); }
+.winner { background:var(--pale); color:#125c58; font-weight:700; }
+code { font-family:ui-monospace,Consolas,monospace; overflow-wrap:anywhere; }
+details { margin:8px 0; padding:8px 12px; background:#f2f5f8; border-radius:6px; }
+summary { cursor:pointer; font-weight:600; }
+.status { font-weight:700; color:var(--accent); }
+footer { margin-top:24px; color:var(--muted); font-size:12px; }
+a { color:var(--accent); }
+</style>
+</head>
+<body><main>
+<header><div class="eyebrow">LOCAL CLUSTERING SERVICE / CALCULATION LOG</div>
+<h1>Manhattan K-Means</h1><p>Modified K-means using Manhattan distance and arithmetic means.</p>
+<p class="muted">Latest successful run · <a href="/">Refresh report</a></p></header>
+{% macro vec(values) -%}[{% for v in values %}{{ '%.3f'|format(v) if v is float else v }}{% if not loop.last %}, {% endif %}{% endfor %}]{%- endmacro %}
+{% if not report %}
+<section><h2>No clustering run yet</h2><p>Keep this server running and execute <code>python main.py</code> in another terminal. Refresh this page afterwards.</p></section>
+{% else %}
+{% set result = report.result %}
+<section><h2>Run overview</h2><p class="muted">Completed (UTC): {{ report.timestamp }} · Seed: {{ report.seed if report.seed is not none else 'Random (None)' }}</p>
+<div class="metrics"><div class="metric">Samples<strong>{{ report.data|length }}</strong></div><div class="metric">Features<strong>3</strong></div><div class="metric">Clusters<strong>{{ report.k }}</strong></div><div class="metric">Iterations<strong>{{ result.iterations }}</strong></div><div class="metric">Converged<strong class="status">Yes</strong></div></div>
+<h3>Original dataset</h3><div class="table-wrap"><table><thead><tr><th>Sample</th><th>F0</th><th>F1</th><th>F2</th></tr></thead><tbody>
+{% for row in report.data %}<tr><td>D{{ loop.index0 }}</td>{% for v in row %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<h3>Initial randomly selected centers</h3>{% for center in result.initial_centers %}<p><code>C{{ loop.index0 }} = {{ vec(center) }}</code></p>{% endfor %}
+<p class="muted">Distance: |F0 − C0| + |F1 − C1| + |F2 − C2|, where C0, C1 and C2 in this formula are the three coordinates of a single center. Equal distances choose the lowest center index.</p></section>
+{% for step in report.trace %}
+<section><div class="eyebrow">ITERATION {{ step.iteration }}</div><h2>Assign samples and update centers</h2>
+<h3>1. Centers before assignment</h3>{% for center in step.centers_before %}<p><code>Center {{ loop.index0 }} = {{ vec(center) }}</code></p>{% endfor %}
+<h3>2. Manhattan distances and assignments</h3><div class="table-wrap"><table><thead><tr><th>Sample</th><th>Features</th>{% for c in step.centers_before %}<th>To center {{ loop.index0 }}</th>{% endfor %}<th>Assigned cluster</th></tr></thead><tbody>
+{% for row in report.data %}{% set i=loop.index0 %}<tr><td>D{{ i }}</td><td>{{ vec(row) }}</td>{% for dist in step.distances[i] %}<td{% if loop.index0 == step.labels[i] %} class="winner"{% endif %}>{{ '%.3f'|format(dist) }}</td>{% endfor %}<td class="winner">{{ step.labels[i] }}</td></tr>{% endfor %}</tbody></table></div>
+<details><summary>Expand every distance calculation</summary>
+{% for row in report.data %}{% set i=loop.index0 %}{% for center in step.centers_before %}{% set j=loop.index0 %}<p><code>D{{ i }} to center {{ j }}: {% for v in row %}|{{ v }} − {{ '%.3f'|format(center[loop.index0]) if center[loop.index0] is float else center[loop.index0] }}|{% if not loop.last %} + {% endif %}{% endfor %} ≈ {{ '%.3f'|format(step.distances[i][j]) }}</code></p>{% endfor %}{% endfor %}
+<p class="muted">Displayed operands and distances are rounded; assignments use the full recorded precision.</p></details>
+<h3>3. Recalculate centers using arithmetic means</h3>
+{% for center in step.centers_after %}{% set j=loop.index0 %}{% set members=[] %}{% for row in report.data %}{% if step.labels[loop.index0]==j %}{% set _=members.append(row) %}{% endif %}{% endfor %}
+<p><strong>Cluster {{ j }}</strong> · {{ members|length }} members: {% for row in members %}<code>{{ vec(row) }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+{% for f in range(3) %}<p><code>F{{ f }} = ({% for row in members %}{{ row[f] }}{% if not loop.last %} + {% endif %}{% endfor %}) / {{ members|length }} ≈ {{ '%.3f'|format(center[f]) }}</code></p>{% endfor %}
+<p><strong>New center {{ j }}:</strong> <code>{{ vec(center) }}</code></p>{% endfor %}
+<h3>4. Convergence check</h3><p>Previous labels: <code>{{ step.previous_labels if step.previous_labels is not none else 'None (first iteration)' }}</code></p><p>Current labels: <code>{{ step.labels }}</code></p>
+<p class="status">{% if step.converged %}Identical consecutive assignments — converged.{% else %}Not converged — continue with the new centers.{% endif %}</p>
+</section>{% endfor %}
+<section><h2>Final clusters</h2>{% for center in result.centers %}{% set j=loop.index0 %}<h3>Cluster {{ j }} · Center <code>{{ vec(center) }}</code></h3><p>{% for row in report.data %}{% if result.labels[loop.index0]==j %}<code>{{ vec(row) }}</code> &nbsp;{% endif %}{% endfor %}</p>{% endfor %}
+<p>Final labels: <code>{{ result.labels }}</code></p></section>
+{% endif %}
+<footer>Local demonstration only. The report is stored in memory, replaced by the next successful run, and cleared when the server restarts. The page never runs the algorithm again.</footer>
+</main></body></html>
