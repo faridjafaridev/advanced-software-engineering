@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Director Service</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Director Service 🎬</h1>
+
+        <h2>All Directors</h2>
+
+        <button onclick="getDirectors()">Show Directors</button>
+
+        <ul id="directorList"></ul>
+
+        <hr>
+
+        <h2>Add New Director</h2>
+
+        <form id="directorForm">
+
+            <input type="number" id="directorId"
+                placeholder="Director ID" required>
+
+            <input type="text" id="directorName"
+                placeholder="Director Name" required>
+
+            <input type="text" id="movieTitle"
+                placeholder="Movie Title" required>
+
+            <button type="submit">Add Director</button>
+
+        </form>
+
+        <p id="message"></p>
+
+    </div>
+
+    <script>
+
+        async function getDirectors() {
+
+            const response = await fetch("/directors");
+            const directors = await response.json();
+
+            const list = document.getElementById("directorList");
+
+            list.innerHTML = "";
+
+            directors.forEach(director => {
+
+                const li = document.createElement("li");
+
+                li.textContent = `${director.name} - ${director.title}`;
+
+                list.appendChild(li);
+
+            });
+        }
+
+
+        document.getElementById("directorForm").addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const id = Number(document.getElementById("directorId").value);
+            const name = document.getElementById("directorName").value;
+            const title = document.getElementById("movieTitle").value;
+
+            const response = await fetch("/directors", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    id: id,
+                    name: name,
+                    title: title
+                })
+
+            });
+
+            const result = await response.json();
+
+            document.getElementById("message").textContent = result.message;
+
+            document.getElementById("directorForm").reset();
+
+            getDirectors();
+
+        });
+
+    </script>
+
+</body>
+</html>
