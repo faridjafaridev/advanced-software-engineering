@@ -1,0 +1,165 @@
+/* assets/style.css — استایل مشترک همه‌ی صفحات (index / stats / tests) — نمونه‌ی Reusability در ظاهر */
+:root{
+  --bg:#f4f6fb;--card:#fff;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;
+  --primary:#4f46e5;--primary2:#7c3aed;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;
+  --code:#0f172a;--codetext:#a7f3d0;--soft:#eef2ff;--shadow:0 6px 24px rgba(30,41,59,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#0b1020;--card:#141a2e;--text:#e5e7eb;--muted:#94a3b8;--border:#263050;--soft:#1c2444;--shadow:0 6px 24px rgba(0,0,0,.35)}
+}
+:root[data-theme="dark"]{--bg:#0b1020;--card:#141a2e;--text:#e5e7eb;--muted:#94a3b8;--border:#263050;--soft:#1c2444;--shadow:0 6px 24px rgba(0,0,0,.35)}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);line-height:1.8;
+  font-family:"Vazirmatn",Tahoma,"Segoe UI",system-ui,-apple-system,sans-serif}
+a{color:var(--primary);text-decoration:none}
+.container{max-width:1060px;margin:auto;padding:0 16px}
+
+/* ---- نوار بالا ---- */
+.nav{position:sticky;top:0;z-index:10;background:var(--card);background:color-mix(in srgb,var(--card) 88%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.nav .container{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand{font-weight:800;margin-left:auto;color:var(--text)}
+.nav a.link{padding:4px 10px;border-radius:8px;color:var(--muted);font-size:14px}
+.nav a.link:hover,.nav a.link.active{background:var(--soft);color:var(--primary)}
+.icon-btn{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;padding:2px 10px;cursor:pointer;font-size:16px}
+
+/* ---- بخش اصلی (Hero) ---- */
+.hero{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;padding:36px 0 56px}
+.hero h1{margin:0 0 6px;font-size:28px}
+.hero p{margin:0;opacity:.92;max-width:640px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.chip{background:rgba(255,255,255,.18);border-radius:999px;padding:2px 12px;font-size:13px}
+
+/* ---- کارت‌ها ---- */
+.section{margin:28px 0}
+.section>h2{font-size:20px;margin:0 0 12px}
+.pull{margin-top:-32px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card h3{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}
+.card h3 .ic{font-size:22px}
+.muted{color:var(--muted);font-size:13px}
+.tag{background:var(--soft);color:var(--primary);border-radius:6px;padding:0 8px;font-size:12px;margin-right:auto}
+.tag.composite{background:#fef3c7;color:#92400e}
+
+/* ---- فرم‌ها ---- */
+label{display:block;margin:10px 0 2px;font-size:13px;color:var(--muted)}
+input,select{width:100%;padding:9px 10px;font:inherit;font-size:14px;direction:ltr;text-align:left;
+  background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px}
+input:focus,select:focus{outline:2px solid var(--primary);outline-offset:1px}
+.row{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{font:inherit;cursor:pointer}
+.btn{width:100%;margin-top:12px;padding:9px;border:0;border-radius:10px;color:#fff;
+  background:linear-gradient(135deg,var(--primary),var(--primary2));font-weight:700}
+.btn:disabled{opacity:.6;cursor:wait}
+.ghost{border:1px solid var(--border);background:transparent;color:var(--text);border-radius:8px;padding:2px 10px;font-size:12px}
+
+/* ---- نتیجه ---- */
+.result{margin-top:12px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;margin-bottom:6px}
+.badge{border-radius:6px;padding:0 8px;color:#fff;font-weight:700;direction:ltr}
+.badge.ok{background:var(--ok)}.badge.bad{background:var(--bad)}
+pre{margin:0;background:var(--code);color:var(--codetext);padding:12px;border-radius:10px;direction:ltr;text-align:left;
+  overflow:auto;max-height:280px;font-size:12.5px;white-space:pre-wrap;word-break:break-word}
+.actions{display:flex;gap:6px;margin-top:6px}
+
+/* ---- نمودار معماری ---- */
+.flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;justify-content:center}
+.node{flex:1 1 150px;background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center;font-size:13px}
+.node b{display:block;font-size:14px}
+.arrow{align-self:center;color:var(--muted);font-size:20px}
+.list{margin:8px 0 0;padding-right:20px}
+.list li{margin:4px 0}
+
+/* ---- تغییرات (Timeline) ---- */
+.timeline{border-right:3px solid var(--border);padding-right:18px;margin-right:6px}
+.release{position:relative;margin-bottom:20px}
+.release::before{content:"";position:absolute;right:-27px;top:8px;width:13px;height:13px;border-radius:50%;
+  background:var(--primary);border:3px solid var(--bg)}
+.release h3{margin:0;font-size:16px}
+.release ul{margin:6px 0 0;padding-right:20px}
+.release li{margin:3px 0;font-size:14px}
+
+/* ---- آمار / تست ---- */
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.stat{text-align:center}.stat .num{font-size:30px;font-weight:800;color:var(--primary)}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.bar .track{flex:1;background:var(--soft);border-radius:999px;height:10px;overflow:hidden}
+.bar .fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary2))}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:6px 8px;border-bottom:1px solid var(--border);text-align:right}
+.scroll{overflow-x:auto}
+.t{padding:8px 12px;border-radius:10px;margin:6px 0;border:1px solid var(--border);background:var(--card)}
+.t.ok{border-right:5px solid var(--ok)}.t.bad{border-right:5px solid var(--bad)}
+code{direction:ltr;unicode-bidi:embed;font-size:12px;color:var(--muted)}
+
+footer{margin:40px 0 24px;text-align:center;color:var(--muted);font-size:13px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;
+  padding:6px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.show{opacity:.95}
+
+/* =====================================================================
+   v4 — استایل رابط React (به همان فایل مشترک اضافه شد تا تم و رنگ‌ها یکی باشند)
+   ===================================================================== */
+.nav .tab{background:none;border:0;padding:4px 12px;border-radius:8px;color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
+.nav .tab:hover,.nav .tab.active{background:var(--soft);color:var(--primary)}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+/* نشانگر سلامت سرور */
+.health{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--warn);flex:none}
+.dot.up{background:var(--ok)}.dot.down{background:var(--bad)}
+
+/* نوار جستجو */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.search{flex:1;min-width:220px;direction:rtl;text-align:right}
+
+/* فرم‌ها */
+.field{margin-top:8px}
+input.invalid{border-color:var(--bad)}
+.err{color:var(--bad);font-size:12px}
+.card-actions{display:flex;gap:8px;margin-top:12px}
+.card-actions .btn{margin-top:0;flex:1;display:flex;align-items:center;justify-content:center;gap:8px}
+.card-actions .ghost{padding:0 14px;font-size:13px}
+.service{transition:transform .15s,box-shadow .15s}
+.service:hover{transform:translateY(-2px)}
+
+/* نشانگر در حال بارگذاری */
+.spinner{width:14px;height:14px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;display:inline-block;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* اسکلت بارگذاری */
+.skeleton{min-height:150px;display:flex;flex-direction:column;gap:12px}
+.skeleton i{display:block;height:16px;border-radius:8px;
+  background:linear-gradient(90deg,var(--soft),var(--border),var(--soft));background-size:200% 100%;animation:shimmer 1.2s infinite}
+.skeleton i:first-child{width:55%}
+@keyframes shimmer{to{background-position:-200% 0}}
+.empty{text-align:center;padding:28px}
+.empty .btn{max-width:220px;margin:12px auto 0}
+
+/* نتیجه */
+.seg{margin-right:auto;display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--muted);padding:0 12px;font-size:12px}
+.seg button.on{background:var(--primary);color:#fff}
+.banner{border-radius:10px;padding:8px 12px;font-weight:700;margin:6px 0}
+.banner.ok{background:#dcfce7;color:#166534}.banner.bad{background:#fee2e2;color:#991b1b}.banner.warn{background:#fef3c7;color:#92400e;font-weight:400;font-size:13px}
+.kv{margin:6px 0}
+.kv-row{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed var(--border);font-size:14px}
+.kv-row dt{color:var(--muted);min-width:130px;flex:none}.kv-row dd{margin:0;flex:1;word-break:break-word}
+.pill{border-radius:999px;padding:0 10px;font-size:12px;color:#fff}.pill.ok{background:var(--ok)}.pill.bad{background:var(--bad)}
+.nested{border-right:3px solid var(--border);padding-right:10px}
+.ghost.mini{padding:0 6px;margin-right:6px;border:0}
+
+/* تاریخچه */
+.history{margin-top:18px}
+.history-head{display:flex;justify-content:space-between;align-items:center}
+.history ul{list-style:none;margin:8px 0 0;padding:0}
+.history li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px}
+.history code{background:var(--soft);padding:0 6px;border-radius:6px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.stack{display:grid;gap:14px}
+.card code,.card dd code{background:var(--soft);padding:0 6px;border-radius:6px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}

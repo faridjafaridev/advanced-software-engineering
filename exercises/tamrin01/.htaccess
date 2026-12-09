@@ -1,0 +1,13 @@
+# ---- تنظیمات آپاچی (cPanel) ----
+DirectoryIndex index.php
+AddDefaultCharset UTF-8
+
+# پوشه‌های داخلی و فایل تنظیمات از بیرون قابل مشاهده نباشند
+RedirectMatch 403 ^/(lib|data)/
+RedirectMatch 403 ^/config\.php$
+
+# آدرس زیبا:  /v2/words?n=100  ←  api.php?v=2&action=words&n=100
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^v([0-9]+)/([a-z-]+)/?$ api.php?v=$1&action=$2 [QSA,L]
+</IfModule>

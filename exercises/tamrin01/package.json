@@ -1,0 +1,10 @@
+{
+  "name": "uni-persian-services-ui",
+  "private": true,
+  "description": "رابط React سرویس ابزارهای فارسی. فایل ساخته‌شده از قبل در assets/react/app.js هست؛ فقط برای تغییر کد نیاز به build دارید.",
+  "scripts": {
+    "build": "esbuild src/main.jsx --bundle --minify --format=iife --target=es2018 --outfile=assets/react/app.js",
+    "watch": "esbuild src/main.jsx --bundle --format=iife --target=es2018 --outfile=assets/react/app.js --watch"
+  },
+  "devDependencies": { "esbuild": "^0.21.0" }
+}
