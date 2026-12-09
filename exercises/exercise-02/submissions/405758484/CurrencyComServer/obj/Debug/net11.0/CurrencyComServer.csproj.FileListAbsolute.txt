@@ -1,0 +1,12 @@
+C:\Users\Myti-Pc\Desktop\Exercise\2\CurrencyComServer\bin\Debug\net11.0\CurrencyComServer.deps.json
+C:\Users\Myti-Pc\Desktop\Exercise\2\CurrencyComServer\bin\Debug\net11.0\CurrencyComServer.dll
+C:\Users\Myti-Pc\Desktop\Exercise\2\CurrencyComServer\bin\Debug\net11.0\CurrencyComServer.pdb
+C:\Users\Myti-Pc\Desktop\Exercise\2\CurrencyComServer\obj\Debug\net11.0\CurrencyComServer.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Myti-Pc\Desktop\Exercise\2\CurrencyComServer\obj\Debug\net11.0\CurrencyComServer.AssemblyInfoInputs.cache
+C:\Users\Myti-Pc\Desktop\Exercise\2\CurrencyComServer\obj\Debug\net11.0\CurrencyComServer.AssemblyInfo.cs
+C:\Users\Myti-Pc\Desktop\Exercise\2\CurrencyComServer\obj\Debug\net11.0\CurrencyComServer.csproj.CoreCompileInputs.cache
+C:\Users\Myti-Pc\Desktop\Exercise\2\CurrencyComServer\obj\Debug\net11.0\CurrencyComServer.dll
+C:\Users\Myti-Pc\Desktop\Exercise\2\CurrencyComServer\obj\Debug\net11.0\refint\CurrencyComServer.dll
+C:\Users\Myti-Pc\Desktop\Exercise\2\CurrencyComServer\obj\Debug\net11.0\CurrencyComServer.pdb
+C:\Users\Myti-Pc\Desktop\Exercise\2\CurrencyComServer\obj\Debug\net11.0\ref\CurrencyComServer.dll
+C:\Users\Myti-Pc\Desktop\Exercise\2\CurrencyComServer\obj\Debug\net11.0\Currency.690D9D10.Up2Date
