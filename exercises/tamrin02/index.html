@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تمرین‌های هفته — مهندسی نرم‌افزار پیشرفته</title>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-root="./" data-active="home">
+
+<header class="hero"><div class="container">
+  <h1>تمرین‌های هفته — درس مهندسی نرم‌افزار پیشرفته</h1>
+  <p>سه تمرین در یک بسته: یک مولفه‌ی نرم‌افزاری، یک مولفه مطابق مدل استاندارد COM/DCOM، و یک برنامه‌ی سرویس‌گرا با دو سرویس مستقل در دو زبان.
+     هر تمرین صفحه‌ی نمایش، کد کاملاً کامنت‌گذاری‌شده و تست خودکار دارد.</p>
+  <div class="chips"><span class="chip">JavaScript</span><span class="chip">C# (COM)</span><span class="chip">PHP</span><span class="chip">Python</span>
+    <span class="chip">۷۲ تست خودکار</span></div>
+</div></header>
+
+<main class="container">
+  <section class="section pull"><div class="grid">
+
+    <a class="card ex-card" href="ex1-component/demo.html" style="color:inherit;text-decoration:none">
+      <span class="num">۱</span><h3>مولفه‌ی نرم‌افزاری <span class="tag js">JavaScript</span></h3>
+      <p class="muted">«SaeInvoice»: محاسبه‌گر فاکتور با رابط ارائه‌شده (IInvoice)، رابط موردنیاز (ITaxPolicy)، پنهان‌سازی، رویداد و Manifest.</p>
+      <span class="muted">۲۵ تست • demo.html</span>
+    </a>
+
+    <a class="card ex-card" href="ex2-com/index.html" style="color:inherit;text-decoration:none">
+      <span class="num">۲</span><h3>مولفه‌ی COM / DCOM <span class="tag cs">C#</span> <span class="tag js">شبیه‌ساز</span></h3>
+      <p class="muted">مولفه‌ی واقعی COM با C# برای ویندوز + شبیه‌ساز تعاملی IUnknown، رجیستری، CoCreateInstance و DCOM (Proxy/Stub).</p>
+      <span class="muted">۲۳ تست • کنسول تعاملی</span>
+    </a>
+
+    <a class="card ex-card" href="ex3-soa/index.html" style="color:inherit;text-decoration:none">
+      <span class="num">۳</span><h3>برنامه‌ی سرویس‌گرا <span class="tag php">PHP</span> <span class="tag py">Python</span></h3>
+      <p class="muted">«سفارش آنلاین»: سرویس ارسال (PHP) و سرویس قیمت‌گذاری (Python) مستقل از هم، با یک مصرف‌کننده که نتیجه را ترکیب می‌کند.</p>
+      <span class="muted">۲۴ تست • دو سرویس زنده</span>
+    </a>
+  </div></section>
+
+  <section class="section"><h2>🗂️ ساختار بسته</h2>
+    <div class="card scroll"><table>
+      <thead><tr><th>تمرین</th><th>فایل‌های اصلی</th><th>اجرا / تست</th></tr></thead>
+      <tbody>
+        <tr><td>۱ — مولفه</td><td><code>ex1-component/src/invoice-component.js</code> ، <code>component.json</code> ، <code>demo.html</code></td><td><code>node tests/run-node.js</code> یا <a href="ex1-component/tests.html">تست در مرورگر</a></td></tr>
+        <tr><td>۲ — COM</td><td><code>ex2-com/windows-com/InvoiceCalculator.cs</code> (واقعی) ، <code>simulator/com-model.js</code> (شبیه‌ساز)</td><td><code>node simulator/test-node.js</code> ؛ واقعی: <code>build.bat</code> ← <code>register.bat</code> ← <code>cscript test.vbs</code></td></tr>
+        <tr><td>۳ — سرویس‌گرا</td><td><code>ex3-soa/service-php/index.php</code> ، <code>service-python/pricing.py</code> ، <code>orchestrator.js</code></td><td><code>python3 service-python/test_pricing.py</code> ، <code>node test-orchestrator.js</code></td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="section"><h2>🚀 راه‌اندازی روی cPanel</h2>
+    <div class="card"><ol class="list">
+      <li>در cPanel یک ساب‌دامین بساز (مثلاً <code>ex.sae22.ir</code>) و مسیر Document Root آن را ببین.</li>
+      <li>زیپ را در همان پوشه آپلود و Extract کن؛ این صفحه روی ریشه‌ی ساب‌دامین باز می‌شود.</li>
+      <li>سرویس Python: به <code>ex3-soa/service-python/pricing.py</code> مجوز <b>755</b> بده (اگر خطای 500 دیدی، خط <code>Options +ExecCGI</code> را از <code>.htaccess</code> همان پوشه حذف کن).</li>
+      <li>در صفحه‌ی تمرین ۳ دکمه‌ی «بررسی سلامت» هر دو سرویس را بزن؛ هر دو باید سبز شوند.</li>
+    </ol>
+    <div class="banner info">اگر هاست تو Python CGI را پشتیبانی نکرد، سرویس Python را روی کامپیوتر خودت اجرا کن
+      (<code>python3 pricing.py --serve 8001</code>) و آدرسش را در صفحه‌ی تمرین ۳ بگذار؛ بقیه‌ی برنامه بدون تغییر کار می‌کند.</div></div>
+  </section>
+</main>
+
+<script src="assets/site.js"></script>
+</body></html>

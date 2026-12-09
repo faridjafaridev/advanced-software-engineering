@@ -1,0 +1,9 @@
+# ---- اجرای پایتون به‌صورت CGI روی cPanel ----
+# اگر بعد از آپلود خطای 500 دیدی، خط Options را حذف کن (بعضی هاست‌ها در .htaccess اجازه‌ی آن را نمی‌دهند)
+Options +ExecCGI
+AddHandler cgi-script .py
+DirectoryIndex pricing.py
+# سرویس JSON است؛ از کش مرورگر جلوگیری می‌شود
+<IfModule mod_headers.c>
+  Header set Cache-Control "no-store"
+</IfModule>

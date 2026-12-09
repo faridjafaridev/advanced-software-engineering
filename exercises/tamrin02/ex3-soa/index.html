@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تمرین ۳ — برنامه‌ی سرویس‌گرا با دو سرویس مستقل</title>
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../" data-active="ex3">
+
+<header class="hero"><div class="container">
+  <h1>تمرین ۳ — «سفارش آنلاین»: برنامه‌ی سرویس‌گرا با دو سرویس مستقل</h1>
+  <p>دو سرویس کاملاً مستقل با دو زبان متفاوت: <b>هزینه‌ی ارسال (PHP)</b> و <b>قیمت‌گذاری و تخفیف (Python)</b>.
+     صفحه‌ی زیر «مصرف‌کننده» است: هر دو سرویس را موازی صدا می‌زند و نتیجه را به یک سفارش واحد ترکیب می‌کند.</p>
+  <div class="chips"><span class="chip">PHP</span><span class="chip">Python (CGI)</span><span class="chip">JSON over HTTP</span>
+    <span class="chip">Service Composition</span><span class="chip">استقلال و تحمل خطا</span></div>
+</div></header>
+
+<main class="container">
+
+  <!-- ===== معماری ===== -->
+  <section class="section pull"><div class="card">
+    <h3>🏗️ معماری</h3>
+    <div class="flow">
+      <div class="node"><b>مصرف‌کننده</b>مرورگر<br>orchestrator.js</div><span class="arrow">⇉</span>
+      <div class="node"><b>سرویس ارسال</b><span class="tag php">PHP</span><br>service-php/index.php</div>
+      <div class="node"><b>سرویس قیمت‌گذاری</b><span class="tag py">Python</span><br>service-python/pricing.py</div>
+    </div>
+    <p class="muted">دو سرویس همدیگر را نمی‌شناسند؛ هرکدام قرارداد خودش (ورودی query و خروجی JSON) را دارد و جداگانه قابل استقرار، تست و جایگزینی است.</p>
+  </div></section>
+
+  <!-- ===== وضعیت سرویس‌ها ===== -->
+  <section class="section"><h2>🔌 سرویس‌ها</h2>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="dot" id="dotPhp"></span> سرویس ارسال <span class="tag php">PHP</span></h3>
+        <label for="urlPhp">آدرس سرویس</label><input id="urlPhp" class="ltr" value="service-php/index.php">
+        <div class="btns"><button class="ghost" id="healthPhp">بررسی سلامت</button>
+          <button class="ghost" id="descPhp">قرارداد (describe)</button></div>
+        <p class="muted" id="statusPhp">—</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot" id="dotPy"></span> سرویس قیمت‌گذاری <span class="tag py">Python</span></h3>
+        <label for="urlPy">آدرس سرویس</label><input id="urlPy" class="ltr" value="service-python/pricing.py">
+        <div class="btns"><button class="ghost" id="healthPy">بررسی سلامت</button>
+          <button class="ghost" id="descPy">قرارداد (describe)</button>
+          <button class="ghost" id="breakPy" title="آدرس را عمداً اشتباه می‌کند تا خرابی یک سرویس را ببینیم">شبیه‌سازی خرابی</button></div>
+        <p class="muted" id="statusPy">—</p>
+      </div>
+    </div>
+    <pre id="contract" hidden style="margin-top:12px"></pre>
+  </section>
+
+  <!-- ===== فرم سفارش ===== -->
+  <section class="section"><h2>🛒 ثبت سفارش</h2>
+    <div class="card">
+      <form id="orderForm">
+        <div class="row">
+          <div><label for="city">شهر مقصد (از سرویس PHP)</label><select id="city"><option>در حال بارگذاری…</option></select></div>
+          <div><label for="weight">وزن بسته (کیلوگرم)</label><input id="weight" class="ltr" inputmode="decimal" value="2.5"></div>
+        </div>
+        <div class="row">
+          <div><label for="amount">مبلغ کالاها (ریال)</label><input id="amount" class="ltr" inputmode="numeric" value="5000000"></div>
+          <div><label for="coupon">کد تخفیف (اختیاری)</label><input id="coupon" class="ltr" placeholder="SAE10 ، WELCOME ، VIP20" value="SAE10"></div>
+        </div>
+        <button class="btn block" type="submit" id="submit">محاسبه‌ی سفارش (فراخوانی هر دو سرویس)</button>
+      </form>
+      <div id="orderErr" class="banner bad" hidden></div>
+    </div>
+    <div id="result" class="stack" style="margin-top:14px" hidden></div>
+  </section>
+
+  <!-- ===== اصول SOA ===== -->
+  <section class="section"><h2>✅ اصول سرویس‌گرایی در این تمرین</h2>
+    <div class="card"><ul class="list">
+      <li><b>استقلال (Autonomy):</b> دو سرویس با دو زبان، دو پوشه و بدون وابستگی به هم. با «شبیه‌سازی خرابی» می‌بینی اگر Python از کار بیفتد، سرویس PHP همچنان جواب می‌دهد.</li>
+      <li><b>قرارداد مستقل از زبان:</b> ارتباط فقط HTTP + JSON است؛ مصرف‌کننده نمی‌داند پشت هر سرویس چه زبانی هست.</li>
+      <li><b>کشف و توصیف:</b> هر سرویس <code>op=describe</code> دارد که قرارداد خودش را می‌گوید.</li>
+      <li><b>ترکیب (Composition):</b> سفارش نهایی از ترکیب خروجی دو سرویس ساخته می‌شود (<code>buildOrder</code> در orchestrator.js).</li>
+      <li><b>بی‌حالتی (Stateless):</b> هر درخواست مستقل است و سرویس‌ها چیزی از درخواست قبلی نگه نمی‌دارند.</li>
+      <li><b>تحمل خطا:</b> خطاها (شبکه، زمان‌بر شدن، پاسخ غیر JSON) گرفته و برای کاربر توضیح داده می‌شوند.</li>
+      <li><b>قابلیت تست:</b> <code>python3 service-python/test_pricing.py</code> و <code>node test-orchestrator.js</code></li>
+    </ul></div>
+  </section>
+</main>
+
+<script src="../assets/site.js"></script>
+<script src="orchestrator.js"></script>
+<script src="app.js"></script>
+</body></html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تمرین ۱ — مولفه‌ی محاسبه‌گر فاکتور</title>
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../" data-active="ex1">
+
+<header class="hero"><div class="container">
+  <h1>تمرین ۱ — مولفه‌ی نرم‌افزاری «SaeInvoice»</h1>
+  <p>یک مولفه‌ی مستقل و قابل‌جایگزینی برای محاسبه‌ی فاکتور (ردیف کالا، تخفیف، مالیات). همه‌ی بخش‌های این صفحه فقط از طریق
+     <b>رابط عمومی مولفه</b> با آن کار می‌کنند؛ یعنی صفحه «مصرف‌کننده» و SaeInvoice «مولفه» است.</p>
+  <div class="chips"><span class="chip">JavaScript</span><span class="chip">Provided / Required Interface</span>
+    <span class="chip">Dependency Injection</span><span class="chip">Observer</span><span class="chip">۲۵ تست خودکار</span></div>
+</div></header>
+
+<main class="container">
+
+  <!-- ===== نمودار مولفه ===== -->
+  <section class="section pull"><div class="card">
+    <h3>🧩 ساختار مولفه</h3>
+    <div class="flow">
+      <div class="node"><b>مصرف‌کننده</b>این صفحه (demo.js)</div><span class="arrow">⇄</span>
+      <div class="node"><b>IInvoice</b>رابط ارائه‌شده<br>addItem، getSummary، on، …</div><span class="arrow">⇄</span>
+      <div class="node"><b>SaeInvoice</b>منطق داخلی پنهان<br>(Encapsulation)</div><span class="arrow">⇠</span>
+      <div class="node"><b>ITaxPolicy</b>رابط موردنیاز<br>از بیرون تزریق می‌شود</div>
+    </div>
+    <p class="muted">سیاست مالیاتی را از لیست زیر عوض کن: مولفه یک خط هم تغییر نمی‌کند (Replaceability).</p>
+  </div></section>
+
+  <div class="grid">
+    <!-- ===== ورودی ===== -->
+    <section class="card">
+      <h3>➕ افزودن کالا</h3>
+      <form id="addForm">
+        <label for="name">نام کالا</label><input id="name" value="کتاب مهندسی نرم‌افزار">
+        <div class="row">
+          <div><label for="price">قیمت واحد (ریال)</label><input id="price" class="ltr" inputmode="numeric" value="1500000"></div>
+          <div><label for="qty">تعداد</label><input id="qty" class="ltr" inputmode="numeric" value="2"></div>
+        </div>
+        <button class="btn block" type="submit">افزودن به فاکتور</button>
+      </form>
+      <div id="err" class="banner bad" hidden></div>
+
+      <div class="row">
+        <div><label for="disc">تخفیف کل (درصد)</label><input id="disc" class="ltr" inputmode="decimal" value="0"></div>
+        <div><label for="policy">سیاست مالیاتی (ITaxPolicy)</label>
+          <select id="policy">
+            <option value="flat10">نرخ ثابت ۱۰٪</option>
+            <option value="exempt">معاف از مالیات</option>
+            <option value="tiered">پلکانی: تا ۱ میلیون ریال ۰٪، بالاتر ۱۰٪</option>
+            <option value="custom">سیاست دلخواه (۵٪ — تعریف‌شده در demo.js)</option>
+          </select></div>
+      </div>
+    </section>
+
+    <!-- ===== فاکتور ===== -->
+    <section class="card">
+      <h3>🧾 فاکتور</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>کالا</th><th>قیمت</th><th>تعداد</th><th>جمع</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <p id="empty" class="muted">هنوز ردیفی اضافه نشده است.</p>
+      <dl class="kv" id="sum"></dl>
+      <div class="btns">
+        <button class="ghost" id="saveBtn">ذخیره (toJSON)</button>
+        <button class="ghost" id="loadBtn">بازیابی (fromJSON)</button>
+        <button class="ghost" id="clearBtn">پاک‌کردن</button>
+      </div>
+      <label for="state">وضعیت ذخیره‌شده (JSON)</label>
+      <textarea id="state" class="ltr" rows="3" placeholder='خروجی toJSON اینجا نمایش داده می‌شود'></textarea>
+    </section>
+  </div>
+
+  <div class="grid" style="margin-top:14px">
+    <section class="card"><h3>📣 رویدادهای مولفه (Observer)</h3>
+      <p class="muted">هر تغییر، رویداد <code>change</code> می‌فرستد؛ این کنسول فقط یک شنونده است.</p>
+      <div class="console" id="log" style="min-height:120px"></div></section>
+    <section class="card"><h3>📄 مشخصات مولفه (component.json)</h3>
+      <pre id="manifest">در حال بارگذاری…</pre>
+      <div class="btns"><a class="ghost" href="tests.html">اجرای تست‌ها در مرورگر</a>
+        <a class="ghost" href="src/invoice-component.js" target="_blank">کد مولفه</a></div></section>
+  </div>
+</main>
+
+<script src="../assets/site.js"></script>
+<script src="src/invoice-component.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

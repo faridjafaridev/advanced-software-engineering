@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تست‌های مولفه‌ی SaeInvoice</title>
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../" data-active="ex1">
+<main class="container section">
+  <h2 id="title">در حال اجرای تست‌ها…</h2>
+  <p class="muted">همان فایل tests/tests.js که در Node هم اجرا می‌شود؛ اینجا نتیجه‌ها در مرورگر نمایش داده می‌شوند.</p>
+  <div id="out" class="stack"></div>
+  <p><a href="demo.html">← بازگشت به نمایش مولفه</a></p>
+</main>
+<script src="../assets/site.js"></script>
+<script src="src/invoice-component.js"></script>
+<script src="tests/tests.js"></script>
+<script>
+  // اجرای تست‌ها روی مولفه و نمایش نتیجه
+  const results = SaeInvoiceTests(SaeInvoice);
+  const pass = results.filter(r => r.pass).length;
+  document.getElementById('title').textContent = (pass === results.length ? '✅ ' : '⚠️ ') + pass + ' از ' + results.length + ' تست قبول شد';
+  document.getElementById('out').innerHTML = results.map(r =>
+    '<div class="banner ' + (r.pass ? 'ok' : 'bad') + '">' + (r.pass ? '✅ ' : '❌ ') + esc(r.title) +
+    (r.pass ? '' : ' — ' + esc(r.detail)) + '</div>').join('');
+</script>
+</body></html>

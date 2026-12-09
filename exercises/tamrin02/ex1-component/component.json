@@ -1,0 +1,36 @@
+{
+  "name": "SaeInvoice",
+  "version": "1.0.0",
+  "description": "مولفه‌ی محاسبه‌ی فاکتور: ردیف کالا، تخفیف و مالیات (با سیاست مالیاتی جایگزین‌پذیر)",
+  "language": "JavaScript (ES2015+, UMD)",
+  "entry": "src/invoice-component.js",
+  "provides": [
+    {
+      "interface": "IInvoice",
+      "methods": [
+        "addItem(name, unitPrice, quantity=1) -> id",
+        "removeItem(id)",
+        "updateQuantity(id, quantity)",
+        "setDiscountPercent(percent)",
+        "setTaxPolicy(policy)",
+        "getSummary() -> {items, subtotal, discount, taxable, tax, total, taxPolicy}",
+        "clear()",
+        "toJSON() -> state",
+        "fromJSON(state)",
+        "on('change', handler) -> off()"
+      ]
+    }
+  ],
+  "requires": [
+    {
+      "interface": "ITaxPolicy",
+      "members": ["name: string", "calculate(taxableAmount: integer) -> integer"],
+      "defaultImplementation": "policies.flatRate(10)",
+      "otherImplementations": ["policies.exempt()", "policies.tiered(brackets)"]
+    }
+  ],
+  "events": ["change"],
+  "errors": ["InvoiceError"],
+  "dependencies": [],
+  "tests": "tests/tests.js"
+}

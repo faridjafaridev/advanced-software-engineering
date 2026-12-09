@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تمرین ۲ — مولفه‌ی COM / DCOM</title>
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../" data-active="ex2">
+
+<header class="hero"><div class="container">
+  <h1>تمرین ۲ — مولفه‌ی نرم‌افزاری مطابق مدل استاندارد COM / DCOM</h1>
+  <p>مولفه‌ی «Sae.InvoiceCalculator» با دو رابط (<code style="background:#fff3;color:#fff">IInvoiceCalculator</code> و
+     <code style="background:#fff3;color:#fff">IPersistState</code>) در دو شکل: <b>مولفه‌ی واقعی COM با C#</b> برای ویندوز، و
+     <b>شبیه‌ساز تعاملی</b> که قواعد COM و DCOM را همین‌جا در مرورگر نشان می‌دهد.</p>
+  <div class="chips"><span class="chip">IUnknown</span><span class="chip">QueryInterface / AddRef / Release</span>
+    <span class="chip">CLSID • ProgID • Registry</span><span class="chip">DCOM: Proxy / Stub</span><span class="chip">۲۳ تست</span></div>
+</div></header>
+
+<main class="container">
+
+  <section class="section pull"><div class="banner warn">
+    <b>شفافیت:</b> COM واقعی فقط روی ویندوز اجرا می‌شود و هاست لینوکسی cPanel آن را ندارد. بنابراین: ۱) کد و راه‌اندازی <b>COM واقعی</b>
+    (C#) در پوشه‌ی <code>windows-com</code> و فایل دانلودی پایین صفحه هست و روی ویندوز خودت اجرا می‌شود؛
+    ۲) همین صفحه یک <b>شبیه‌ساز</b> از همان قواعد است (JavaScript) که روی هاست اجرا و به استاد نشان داده می‌شود.
+  </div></section>
+
+  <!-- ===== مفاهیم ===== -->
+  <section class="section"><h2>📚 مفاهیم COM و محل آن‌ها در کد</h2>
+    <div class="card scroll"><table>
+      <thead><tr><th>مفهوم</th><th>معنی</th><th>در C# واقعی</th><th>در شبیه‌ساز</th></tr></thead>
+      <tbody>
+        <tr><td><b>IUnknown</b></td><td>رابط پایه‌ی همه‌ی اشیا: QueryInterface، AddRef، Release</td><td>خودکار توسط CLR</td><td><code>ComObject</code></td></tr>
+        <tr><td><b>رابط (Interface)</b></td><td>قرارداد متدها با یک GUID (IID)؛ تنها راه ارتباط با شیء</td><td><code>[Guid] interface I…</code></td><td><code>IID</code> و <code>_interfaces</code></td></tr>
+        <tr><td><b>RefCount</b></td><td>شمارش مراجع؛ در صفر شدن شیء نابود می‌شود</td><td>CCW و GC</td><td><code>_refs</code> / <code>_finalRelease</code></td></tr>
+        <tr><td><b>CLSID / ProgID</b></td><td>شناسه‌ی یکتای کلاس و نام خوانای آن</td><td><code>[Guid]</code> و <code>[ProgId]</code></td><td><code>CLSID_InvoiceCalculator</code></td></tr>
+        <tr><td><b>رجیستری</b></td><td>جایی که کلاس‌ها ثبت می‌شوند (HKCR)</td><td><code>regasm /codebase</code></td><td><code>Registry</code></td></tr>
+        <tr><td><b>Class Factory</b></td><td>سازنده‌ی اشیای یک کلاس</td><td>CLR</td><td><code>ClassFactory</code></td></tr>
+        <tr><td><b>CoCreateInstance</b></td><td>ساخت شیء با CLSID و گرفتن رابط</td><td><code>CreateObject("…")</code></td><td><code>CoCreateInstance</code></td></tr>
+        <tr><td><b>HRESULT</b></td><td>کد خطا، مثل <code>0x80004002</code></td><td>Exception → HRESULT</td><td><code>ComError</code></td></tr>
+        <tr><td><b>DCOM</b></td><td>COM روی ماشین دیگر: Proxy سمت کلاینت، Stub سمت سرور، Marshaling</td><td><code>dcomcnfg</code> و <code>CreateObject(…, "SERVER")</code></td><td><code>Machine</code> / <code>makeProxy</code></td></tr>
+      </tbody></table></div>
+  </section>
+
+  <!-- ===== شبیه‌ساز تعاملی ===== -->
+  <section class="section"><h2>🧪 شبیه‌ساز تعاملی</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>مراحل (به ترتیب بزن)</h3>
+        <label for="mode">محل ساخت شیء</label>
+        <select id="mode">
+          <option value="local">COM — روی همین ماشین (In-Process)</option>
+          <option value="dcom">DCOM — روی ماشین راه دور SERVER01</option>
+        </select>
+        <div class="btns" style="flex-direction:column;align-items:stretch">
+          <button class="ghost" id="bReg">۱) ثبت کلاس در رجیستری (regasm)</button>
+          <button class="ghost" id="bCreate">۲) CoCreateInstance(IInvoiceCalculator)</button>
+          <button class="ghost" id="bCall">۳) SetTaxRate / AddItem / GetTotal</button>
+          <button class="ghost" id="bQI">۴) QueryInterface(IPersistState)</button>
+          <button class="ghost" id="bSave">۵) Save()</button>
+          <button class="ghost" id="bBad">۶) QueryInterface(رابط ناموجود) ← خطا</button>
+          <button class="ghost" id="bBadArg">۷) SetTaxRate(500) ← خطای ورودی</button>
+          <button class="ghost" id="bRelease">۸) Release همه‌ی اشاره‌گرها</button>
+          <button class="ghost" id="bAfter">۹) فراخوانی بعد از Release ← خطا</button>
+          <button class="ghost" id="bUnreg">۱۰) حذف ثبت (regasm /unregister)</button>
+          <button class="ghost" id="bClear">پاک‌کردن کنسول</button>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="card"><h3>📟 کنسول COM</h3><div class="console" id="console" style="min-height:260px"></div></div>
+        <div class="card"><h3>📌 وضعیت اشاره‌گرها و رجیستری</h3><div id="state" class="muted">—</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== COM واقعی ===== -->
+  <section class="section"><h2>🪟 مولفه‌ی واقعی COM (ویندوز)</h2>
+    <div class="card">
+      <p>فایل‌ها (روی ویندوز با .NET Framework ۴ که در خود ویندوز هست، بدون نصب چیز اضافه):</p>
+      <ul class="list">
+        <li><a href="windows-com/InvoiceCalculator.cs">InvoiceCalculator.cs</a> — کد C# با <code>[ComVisible]</code>، <code>[Guid]</code> و <code>[ProgId]</code></li>
+        <li><a href="windows-com/build.bat">build.bat</a> ← کامپایل &nbsp; <a href="windows-com/register.bat">register.bat</a> ← ثبت (Administrator) &nbsp; <a href="windows-com/unregister.bat">unregister.bat</a></li>
+        <li><a href="windows-com/test.vbs">test.vbs</a> — کلاینت VBScript &nbsp; <a href="windows-com/test-dcom.vbs">test-dcom.vbs</a> — کلاینت DCOM</li>
+        <li><b><a href="downloads/SaeInvoice-COM-windows.zip">دانلود همه‌ی فایل‌ها (zip)</a></b></li>
+      </ul>
+      <p><b>مراحل:</b> فایل‌ها را روی ویندوز Extract کن ← <code>build.bat</code> ← <code>register.bat</code> (کلیک راست، Run as administrator) ← <code>cscript test.vbs</code></p>
+      <p class="muted">کلاینت VBScript (فقط ASCII):</p>
+<pre>Set calc = CreateObject("Sae.InvoiceCalculator")   ' ProgID -> CLSID -> CoCreateInstance
+calc.SetTaxRate 10
+calc.AddItem "Book", 1500000, 2
+calc.AddItem "Pen", 50000, 4
+WScript.Echo "Total = " &amp; calc.GetTotal()
+Set calc = Nothing                                  ' Release</pre>
+      <div class="banner info"><b>DCOM:</b> کلاس را روی سرور هم ثبت کن، در <code>dcomcnfg</code> (Component Services ← DCOM Config ← Sae.InvoiceCalculator) مجوز Launch/Activation بده، پورت ۱۳۵ و RPC را در فایروال باز کن، سپس روی کلاینت:
+        <code>CreateObject("Sae.InvoiceCalculator", "SERVER01")</code> (فایل test-dcom.vbs).</div>
+      <p class="muted">نکته: VBScript فقط رابط پیش‌فرض (IInvoiceCalculator) را می‌بیند. QueryInterface به IPersistState در کلاینت‌های Early-Binding مثل C# یا VB6 انجام می‌شود؛ در شبیه‌ساز بالا نمایش داده شد.</p>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/site.js"></script>
+<script src="simulator/com-model.js"></script>
+<script src="demo.js"></script>
+</body></html>
