@@ -1,0 +1,23 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v11.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v11.0": {
+      "CurrencyComServer/1.0.0": {
+        "runtime": {
+          "CurrencyComServer.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "CurrencyComServer/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

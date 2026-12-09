@@ -1,0 +1,12 @@
+فایل : 
+
+CurrencyComServer.comhost.dll به عنوان تولید کننده 
+
+
+regsvr32 bin\Debug\net8.0-windows\CurrencyComServer.comhost.dll
+
+به صورت Administrator در Power Shell اجرا شود .
+
+برای پاک کردن مولفه از رجیستری ویندوز پس از تست دستور
+ regsvr32 /u CurrencyComServer.comhost.dll 
+را اجرا کنید
