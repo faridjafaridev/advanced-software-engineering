@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="PricingComponent/PricingComponent.csproj" />
+  <Project Path="StoreClientApp/StoreClientApp.csproj" Id="6e9efba0-9808-4f71-8541-93f8367c7a89" />
+</Solution>
