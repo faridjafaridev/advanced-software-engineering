@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مصرف‌کننده سرویس C# با JavaScript خام</title>
+  <style>
+    body { font-family: Tahoma, sans-serif; background: #f1f5f9; margin: 0; padding: 30px; color: #0f172a; }
+    .card { max-width: 850px; margin: auto; background: #ffffff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
+    .header-info { background: #e0f2fe; color: #0369a1; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 18px; }
+    .form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    input { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: inherit; flex: 1; min-width: 140px; }
+    button { background: #2563eb; color: #fff; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer; font-family: inherit; }
+    button:hover { background: #1d4ed8; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 12px; text-align: right; }
+    th { background: #f8fafc; }
+    .error { color: #dc2626; background: #fee2e2; padding: 10px; border-radius: 6px; display: none; margin-bottom: 15px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>سامانه مدیریت کالا (C# Service + Vanilla JavaScript)</h2>
+    <div id="serviceMeta" class="header-info">در حال اتصال به سرویس C#...</div>
+    <div id="errorBox" class="error"></div>
+
+    <div class="form-row">
+      <input type="text" id="titleInput" placeholder="نام کالا (مثلاً: هدفون سونی)" />
+      <input type="text" id="categoryInput" placeholder="دسته‌بندی" />
+      <input type="number" id="priceInput" placeholder="قیمت (تومان)" />
+      <input type="number" id="stockInput" placeholder="تعداد موجودی" />
+      <button type="button" onclick="addProductToDotNet()">ثبت در سرویس C#</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>کد</th>
+          <th>نام کالا</th>
+          <th>دسته‌بندی</th>
+          <th>قیمت</th>
+          <th>موجودی</th>
+        </tr>
+      </thead>
+      <tbody id="productsTableBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const DOTNET_API_URL = "http://localhost:5002/api/products";
+
+    async function loadProductsFromDotNet() {
+      const errorBox = document.getElementById("errorBox");
+      const metaBox = document.getElementById("serviceMeta");
+      const tbody = document.getElementById("productsTableBody");
+
+      errorBox.style.display = "none";
+
+      try {
+        const response = await fetch(DOTNET_API_URL);
+        if (!response.ok) {
+          throw new Error("پاسخ نامعتبر از سرویس C# دریافت شد.");
+        }
+
+        const data = await response.json();
+        metaBox.innerHTML = `منبع دیتا: <strong>${data.serviceProvider}</strong> | کلاینت: <strong>Pure Browser JavaScript</strong> | آخرین به‌روزرسانی: ${data.timestamp}`;
+
+        tbody.innerHTML = "";
+        data.items.forEach(item => {
+          const row = document.createElement("tr");
+          const stockText = item.stock > 0
+            ? `<span style="color:#15803d;font-weight:bold;">${item.stock} عدد</span>`
+            : `<span style="color:#b91c1c;font-weight:bold;">ناموجود</span>`;
+
+          row.innerHTML = `
+            <td>${item.id}</td>
+            <td>${item.title}</td>
+            <td>${item.category}</td>
+            <td>${Number(item.priceToman).toLocaleString("fa-IR")} تومان</td>
+            <td>${stockText}</td>
+          `;
+          tbody.appendChild(row);
+        });
+      } catch (err) {
+        metaBox.textContent = "وضعیت: قطع ارتباط با سرویس C#";
+        errorBox.textContent = "خطا در اتصال به سرویس C# (پورت 5002). مطمئن شوید پروژه دات‌نت در حال اجرا است.";
+        errorBox.style.display = "block";
+      }
+    }
+
+    async function addProductToDotNet() {
+      const title = document.getElementById("titleInput").value;
+      const category = document.getElementById("categoryInput").value;
+      const priceToman = Number(document.getElementById("priceInput").value);
+      const stock = Number(document.getElementById("stockInput").value);
+
+      if (!title || priceToman <= 0) {
+        alert("لطفاً نام کالا و قیمت معتبر وارد کنید.");
+        return;
+      }
+
+      try {
+        const response = await fetch(DOTNET_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, category, priceToman, stock })
+        });
+
+        if (!response.ok) {
+          throw new Error("ثبت کالا در سرویس C# با خطا مواجه شد.");
+        }
+
+        document.getElementById("titleInput").value = "";
+        document.getElementById("categoryInput").value = "";
+        document.getElementById("priceInput").value = "";
+        document.getElementById("stockInput").value = "";
+
+        await loadProductsFromDotNet();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    loadProductsFromDotNet();
+  </script>
+</body>
+</html>
