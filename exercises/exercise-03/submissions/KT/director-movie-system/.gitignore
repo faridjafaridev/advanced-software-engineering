@@ -1,0 +1,21 @@
+
+# Node.js
+node_modules/
+
+# Java / Maven
+target/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Environment variables
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# CORBA generated runtime file
+movie.ior
