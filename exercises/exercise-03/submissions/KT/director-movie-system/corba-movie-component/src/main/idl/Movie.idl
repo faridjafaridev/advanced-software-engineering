@@ -1,0 +1,11 @@
+module MovieModule {
+
+    interface MovieService {
+
+        string getMovie();
+
+        string getDirector();
+
+    };
+
+};

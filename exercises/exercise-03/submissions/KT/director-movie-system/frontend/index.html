@@ -1,0 +1,47 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Director and Movie System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Director & Movie System</h1>
+        <p>Explore movies and directors</p>
+    </header>
+
+    <main>
+        <section>
+            <h2>All Movies</h2>
+            <button id="loadMovies">Show Movies</button>
+            <div id="movieList"></div>
+        </section>
+
+        <section>
+            <h2>All Directors</h2>
+            <button id="loadDirectors">Show Directors</button>
+            <div id="directorList"></div>
+        </section>
+
+        <section>
+            <h2>Search Movie</h2>
+            <input type="text" id="movieTitle" placeholder="Enter movie title">
+            <button id="searchMovie">Search</button>
+            <div id="movieResult"></div>
+        </section>
+
+        <section>
+            <h2>Movies by Director</h2>
+            <input type="text" id="directorName" placeholder="Enter director name">
+            <button id="searchDirector">Search</button>
+            <div id="directorMovies"></div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
