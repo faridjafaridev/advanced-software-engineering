@@ -1,0 +1,73 @@
+<?xml version="1.0"?>
+<!-- File: BankAccount.wsc  (COM component: ProgID = Bank.Account) -->
+<component>
+
+  <!-- Registration info: ProgID, CLSID (GUID), and remotable for DCOM -->
+  <registration
+      description="Bank Account COM Component"
+      progid="Bank.Account"
+      version="1.0"
+      classid="{E4E71CFF-F6D5-4B36-A385-A5BB8B12B01B}"
+      remotable="true" />
+
+  <!-- Provides interface: what clients can see (IDispatch) -->
+  <public>
+    <property name="Owner" />
+    <property name="Balance">
+      <get />
+    </property>
+    <property name="TransactionCount">
+      <get />
+    </property>
+    <method name="Deposit" />
+    <method name="Withdraw" />
+    <method name="Reset" />
+  </public>
+
+  <script language="JScript">
+  <![CDATA[
+    // Private state (encapsulated: not visible to the client)
+    var balance = 0;
+    var txCount = 0;
+
+    // Public property (plain variable)
+    var Owner = "";
+
+    function get_Balance() {
+      return balance;
+    }
+
+    function get_TransactionCount() {
+      return txCount;
+    }
+
+    function Deposit(amount) {
+      amount = Number(amount);
+      if (isNaN(amount) || amount <= 0) {
+        throw new Error(1001, "Deposit amount must be greater than zero");
+      }
+      balance += amount;
+      txCount++;
+      return balance;
+    }
+
+    function Withdraw(amount) {
+      amount = Number(amount);
+      if (isNaN(amount) || amount <= 0) {
+        throw new Error(1002, "Withdraw amount must be greater than zero");
+      }
+      if (amount > balance) {
+        throw new Error(1003, "Insufficient funds");
+      }
+      balance -= amount;
+      txCount++;
+      return balance;
+    }
+
+    function Reset() {
+      balance = 0;
+      txCount = 0;
+    }
+  ]]>
+  </script>
+</component>
