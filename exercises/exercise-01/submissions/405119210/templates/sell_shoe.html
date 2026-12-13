@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}افزودن کفش | فروشگاه کفش{% endblock %}
+
+{% block content %}
+<h1>ثبت کفش برای فروش</h1>
+
+<div class="card form-card">
+    <form method="post">
+        <p>
+            <label>دسته‌بندی:</label>
+            <select name="category_id" required>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}">{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </p>
+        <p>
+            <label>نام کفش:</label>
+            <input type="text" name="name" required>
+        </p>
+        <p>
+            <label>برند:</label>
+            <input type="text" name="brand" required>
+        </p>
+        <p>
+            <label>قیمت (تومان):</label>
+            <input type="number" name="price" min="1" required>
+        </p>
+        <p>
+            <label>سایزهای موجود (با کاما جدا کنید):</label>
+            <input type="text" name="available_sizes" value="40,41,42,43" required>
+        </p>
+        <p>
+            <label>تعداد موجودی:</label>
+            <input type="number" name="stock" min="0" value="1" required>
+        </p>
+        <p>
+            <label>توضیحات:</label>
+            <textarea name="description" rows="3"></textarea>
+        </p>
+        <button type="submit">ثبت کفش</button>
+    </form>
+</div>
+
+<h2>کفش‌های موجود برای فروش</h2>
+{% if shoes %}
+    <table>
+        <thead>
+            <tr>
+                <th>نام</th>
+                <th>برند</th>
+                <th>دسته</th>
+                <th>قیمت</th>
+                <th>موجودی</th>
+                <th>عملیات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for shoe in shoes %}
+                <tr>
+                    <td><a href="{{ url_for('shoe_detail', pk=shoe.id) }}">{{ shoe.name }}</a></td>
+                    <td>{{ shoe.brand }}</td>
+                    <td>{{ shoe.category_name }}</td>
+                    <td>{{ shoe.price }} تومان</td>
+                    <td>{{ shoe.stock }}</td>
+                    <td>
+                        <a href="{{ url_for('edit_shoe', pk=shoe.id) }}">ویرایش</a>
+                        <form method="post" action="{{ url_for('delete_shoe', pk=shoe.id) }}" style="display:inline;">
+                            <button type="submit" class="btn-danger">حذف</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>هنوز کفشی ثبت نشده است.</p>
+{% endif %}
+{% endblock %}

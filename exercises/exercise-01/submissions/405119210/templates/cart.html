@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}سبد خرید | فروشگاه کفش{% endblock %}
+
+{% block content %}
+<h1>سبد خرید</h1>
+
+{% if items %}
+    <table>
+        <thead>
+            <tr>
+                <th>محصول</th>
+                <th>سایز</th>
+                <th>قیمت واحد</th>
+                <th>تعداد</th>
+                <th>جمع</th>
+                <th>حذف</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+                <tr>
+                    <td><a href="{{ url_for('shoe_detail', pk=item.shoe.id) }}">{{ item.shoe.name }}</a></td>
+                    <td>{{ item.size }}</td>
+                    <td>{{ item.shoe.price }} تومان</td>
+                    <td>
+                        <form method="post" action="{{ url_for('update_cart', key=item.key) }}" style="display:inline;">
+                            <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.shoe.stock }}" style="width: 60px;">
+                            <button type="submit">تغییر</button>
+                        </form>
+                    </td>
+                    <td>{{ item.subtotal }} تومان</td>
+                    <td>
+                        <form method="post" action="{{ url_for('remove_from_cart', key=item.key) }}" style="display:inline;">
+                            <button type="submit" class="btn-danger">حذف</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p><strong>جمع کل: {{ total_price }} تومان</strong></p>
+    <p>
+        <a class="btn" href="{{ url_for('checkout') }}">تکمیل سفارش</a>
+        <a href="{{ url_for('shoe_list') }}">ادامه خرید</a>
+    </p>
+{% else %}
+    <p>سبد خرید شما خالی است.</p>
+    <p><a href="{{ url_for('shoe_list') }}">مشاهده محصولات</a></p>
+{% endif %}
+{% endblock %}

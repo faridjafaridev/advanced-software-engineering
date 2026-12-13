@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}فروش‌ها | فروشگاه کفش{% endblock %}
+
+{% block content %}
+<h1>لیست فروش‌های انجام شده</h1>
+
+<p><strong>مجموع فروش: {{ total_revenue }} تومان</strong></p>
+
+{% if order_details %}
+    {% for entry in order_details %}
+        <div class="card">
+            <p><strong>سفارش #{{ entry.order.id }}</strong> - {{ entry.order.customer_name }} ({{ entry.order.phone }})</p>
+            <p>آدرس: {{ entry.order.address }}</p>
+            <p>مبلغ کل: {{ entry.order.total_price }} تومان</p>
+            <ul>
+                {% for item in entry.items %}
+                    <li>{{ item.shoe_name }} (سایز {{ item.size }}) × {{ item.quantity }} = {{ item.price * item.quantity }} تومان</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endfor %}
+{% else %}
+    <p>هنوز سفارشی ثبت نشده است.</p>
+{% endif %}
+{% endblock %}
