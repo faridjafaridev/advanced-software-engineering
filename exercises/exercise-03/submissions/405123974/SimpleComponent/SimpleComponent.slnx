@@ -1,0 +1,8 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="MathLibrary/MathLibrary.vcxproj" Id="fe1a2611-1255-43dc-bd66-5cc69ce23102" />
+  <Project Path="SimpleComponent/SimpleComponent.vcxproj" Id="e84e90d3-413a-4621-8e26-fe1c6fc069a0" />
+</Solution>
