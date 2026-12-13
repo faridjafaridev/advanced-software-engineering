@@ -1,14 +1,14 @@
-{% extends "store/base.html" %}
+{% extends "base.html" %}
 
 {% block title %}{{ shoe.name }} | فروشگاه کفش{% endblock %}
 
 {% block content %}
-<p><a href="{% url 'store:shoe_list' %}">بازگشت به لیست</a></p>
+<p><a href="{{ url_for('shoe_list') }}">بازگشت به لیست</a></p>
 
 <div class="card">
     <h1>{{ shoe.name }}</h1>
     <p><strong>برند:</strong> {{ shoe.brand }}</p>
-    <p><strong>دسته‌بندی:</strong> {{ shoe.category.name }}</p>
+    <p><strong>دسته‌بندی:</strong> {{ shoe.category_name }}</p>
     <p><strong>قیمت:</strong> {{ shoe.price }} تومان</p>
     <p><strong>موجودی:</strong> {{ shoe.stock }}</p>
     {% if shoe.description %}
@@ -16,8 +16,7 @@
     {% endif %}
 
     {% if shoe.stock > 0 %}
-        <form method="post" action="{% url 'store:add_to_cart' shoe.pk %}">
-            {% csrf_token %}
+        <form method="post" action="{{ url_for('add_to_cart', pk=shoe.id) }}">
             <label for="size">سایز:</label>
             <select name="size" id="size" required>
                 {% for s in sizes %}

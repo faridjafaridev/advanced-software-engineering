@@ -1,4 +1,4 @@
-{% extends "store/base.html" %}
+{% extends "base.html" %}
 
 {% block title %}محصولات | فروشگاه کفش{% endblock %}
 
@@ -10,14 +10,14 @@
     <select name="category">
         <option value="">همه دسته‌ها</option>
         {% for cat in categories %}
-            <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>
+            <option value="{{ cat.id }}" {% if selected_category == cat.id|string %}selected{% endif %}>
                 {{ cat.name }}
             </option>
         {% endfor %}
     </select>
     <button type="submit">فیلتر</button>
     {% if query or selected_category %}
-        <a href="{% url 'store:shoe_list' %}">پاک کردن</a>
+        <a href="{{ url_for('shoe_list') }}">پاک کردن</a>
     {% endif %}
 </form>
 
@@ -25,11 +25,11 @@
     <div class="grid">
         {% for shoe in shoes %}
             <div class="card">
-                <h3><a href="{% url 'store:shoe_detail' shoe.pk %}">{{ shoe.name }}</a></h3>
-                <p>برند: {{ shoe.brand }} | دسته: {{ shoe.category.name }}</p>
+                <h3><a href="{{ url_for('shoe_detail', pk=shoe.id) }}">{{ shoe.name }}</a></h3>
+                <p>برند: {{ shoe.brand }} | دسته: {{ shoe.category_name }}</p>
                 <p class="price">{{ shoe.price }} تومان</p>
                 <p>موجودی: {{ shoe.stock }}</p>
-                <a class="btn" href="{% url 'store:shoe_detail' shoe.pk %}">مشاهده و خرید</a>
+                <a class="btn" href="{{ url_for('shoe_detail', pk=shoe.id) }}">مشاهده و خرید</a>
             </div>
         {% endfor %}
     </div>

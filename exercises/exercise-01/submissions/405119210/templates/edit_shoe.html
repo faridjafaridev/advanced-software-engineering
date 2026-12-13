@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}ویرایش {{ shoe.name }} | فروشگاه کفش{% endblock %}
+
+{% block content %}
+<h1>ویرایش کفش: {{ shoe.name }}</h1>
+
+<div class="card form-card">
+    <form method="post">
+        <p>
+            <label>دسته‌بندی:</label>
+            <select name="category_id" required>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if cat.id == shoe.category_id %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </p>
+        <p>
+            <label>نام کفش:</label>
+            <input type="text" name="name" value="{{ shoe.name }}" required>
+        </p>
+        <p>
+            <label>برند:</label>
+            <input type="text" name="brand" value="{{ shoe.brand }}" required>
+        </p>
+        <p>
+            <label>قیمت (تومان):</label>
+            <input type="number" name="price" value="{{ shoe.price }}" min="1" required>
+        </p>
+        <p>
+            <label>سایزهای موجود (با کاما جدا کنید):</label>
+            <input type="text" name="available_sizes" value="{{ shoe.available_sizes }}" required>
+        </p>
+        <p>
+            <label>تعداد موجودی:</label>
+            <input type="number" name="stock" value="{{ shoe.stock }}" min="0" required>
+        </p>
+        <p>
+            <label>توضیحات:</label>
+            <textarea name="description" rows="3">{{ shoe.description }}</textarea>
+        </p>
+        <button type="submit">ذخیره تغییرات</button>
+        <a href="{{ url_for('sell_shoe') }}">انصراف</a>
+    </form>
+</div>
+{% endblock %}
