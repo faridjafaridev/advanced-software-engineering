@@ -1,0 +1,15 @@
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's Depends()/Query() in argument defaults is the documented pattern, not a bug.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
