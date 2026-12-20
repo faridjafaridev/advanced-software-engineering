@@ -1,9 +1,17 @@
+
+نام و نام خانوادگی: پرهام نظری 
+شماره‌ی دانشجویی: 405121053
+زبان برنامه‌نویسی و نسخه: Python - FastApi
+روش اجرای برنامه: uv run fastapi dev main.py
+دانشجو ارشد مهندسی  نرم افزار ترم یک کلاس مهندسی  نرم افزار  پیشرفته 
+
+
 # Paper Service
 
 A research-paper manager exposed as a REST API.
 Python 3.10+ · FastAPI · SQLAlchemy 2 · SQLite · Alembic · JWT · pytest · Docker.
 
-Full Persian explanation for presentation: [`docs/EXPLANATION_FA.md`](docs/EXPLANATION_FA.md)
+
 
 ## Quick start
 ```bash
