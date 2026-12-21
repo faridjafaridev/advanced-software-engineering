@@ -1,0 +1,8 @@
+# ---- تنظیمات آپاچی (cPanel) برای فروشگاه سرویس‌گرا ----
+DirectoryIndex index.html
+Options -Indexes
+AddDefaultCharset UTF-8
+# ماژول‌های ES باید با نوع MIME جاوااسکریپت ارائه شوند
+<IfModule mod_mime.c>
+  AddType text/javascript .js .mjs
+</IfModule>

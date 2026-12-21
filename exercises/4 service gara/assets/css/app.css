@@ -1,0 +1,128 @@
+/* assets/css/app.css — طراحی فروشگاه: متغیرهای طراحی (Design Tokens) + اجزای قابل‌استفاده‌ی مجدد */
+:root{
+  --bg:#f5f7fb;--surface:#fff;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;--soft:#eef2ff;
+  --primary:#4f46e5;--primary-2:#7c3aed;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;
+  --code:#0f172a;--code-text:#a7f3d0;--radius:14px;--shadow:0 6px 24px rgba(30,41,59,.08);--shadow-lg:0 18px 50px rgba(30,41,59,.22);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#0b1020;--surface:#141a2e;--text:#e5e7eb;--muted:#94a3b8;--border:#263050;--soft:#1c2444;--shadow:0 6px 24px rgba(0,0,0,.35)}
+}
+:root[data-theme="dark"]{--bg:#0b1020;--surface:#141a2e;--text:#e5e7eb;--muted:#94a3b8;--border:#263050;--soft:#1c2444;--shadow:0 6px 24px rgba(0,0,0,.35)}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);line-height:1.8;font-family:"Vazirmatn",Tahoma,"Segoe UI",system-ui,sans-serif}
+a{color:var(--primary);text-decoration:none}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.container{max-width:1120px;margin:auto;padding:0 16px}
+.muted{color:var(--muted);font-size:13px}
+.ltr{direction:ltr;text-align:left}
+.hidden{display:none!important}
+
+/* ---------- سربرگ ---------- */
+.header{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border)}
+.header .container{display:flex;align-items:center;gap:6px;padding-top:8px;padding-bottom:8px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:17px;color:var(--text);margin-left:auto}
+.nav a{padding:5px 11px;border-radius:9px;color:var(--muted);font-size:14px}
+.nav a:hover,.nav a.active{background:var(--soft);color:var(--primary)}
+.nav{display:flex;gap:2px;flex-wrap:wrap}
+.icon-btn{position:relative;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:3px 11px;cursor:pointer;font-size:16px}
+.icon-btn .count{position:absolute;top:-7px;inset-inline-start:-7px;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;min-width:19px;height:19px;line-height:19px;text-align:center;font-weight:700}
+
+/* ---------- بخش معرفی ---------- */
+.hero{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;padding:30px 0 58px}
+.hero h1{margin:0 0 4px;font-size:26px}.hero p{margin:0;opacity:.92;max-width:640px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{background:rgba(255,255,255,.2);border-radius:999px;padding:1px 12px;font-size:13px}
+.pull{margin-top:-34px}
+main{min-height:60vh;padding-bottom:30px}
+.view-title{font-size:20px;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+
+/* ---------- کارت و چیدمان ---------- */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.grid.wide{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.stack{display:grid;gap:14px}
+.row{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar .grow{flex:1;min-width:200px}
+h3{margin:0 0 6px;font-size:16px}
+
+/* ---------- فرم ---------- */
+label{display:block;margin:10px 0 3px;font-size:13px;color:var(--muted)}
+input,select,textarea{width:100%;padding:9px 11px;font:inherit;font-size:14px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:11px}
+input.invalid,select.invalid{border-color:var(--bad)}
+.err{color:var(--bad);font-size:12px;margin-top:2px}
+.hint{color:var(--muted);font-size:12px;margin-top:2px}
+button{font:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border:0;border-radius:11px;color:#fff;background:linear-gradient(135deg,var(--primary),var(--primary-2));font-weight:700}
+.btn:hover{filter:brightness(1.07)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.block{width:100%}.btn.danger{background:var(--bad)}
+.btn.ghost,.ghost{background:transparent;color:var(--text);border:1px solid var(--border);font-weight:400}
+.ghost{border-radius:9px;padding:3px 12px;font-size:13px}.ghost:hover{background:var(--soft)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+/* ---------- نشان‌ها ---------- */
+.badge{display:inline-block;border-radius:7px;padding:0 9px;font-size:12px;font-weight:700;background:var(--soft);color:var(--primary)}
+.badge.ok{background:#dcfce7;color:#166534}.badge.bad{background:#fee2e2;color:#991b1b}.badge.warn{background:#fef3c7;color:#92400e}
+.badge.rest{background:#dbeafe;color:#1e40af}.badge.soap{background:#fce7f3;color:#9d174d}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--warn);flex:none}.dot.up{background:var(--ok)}.dot.down{background:var(--bad)}
+.banner{border-radius:11px;padding:9px 13px;font-size:14px;margin:8px 0}
+.banner.ok{background:#dcfce7;color:#166534}.banner.bad{background:#fee2e2;color:#991b1b}.banner.info{background:var(--soft);color:var(--primary)}.banner.warn{background:#fef3c7;color:#92400e}
+
+/* ---------- کالا ---------- */
+.chips-filter{display:flex;gap:6px;flex-wrap:wrap}
+.chip-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:2px 14px;font-size:13px}
+.chip-btn.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.product{display:flex;flex-direction:column;gap:6px;transition:transform .15s,box-shadow .15s}
+.product:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.product .pic{font-size:46px;text-align:center;background:var(--soft);border-radius:12px;padding:10px 0}
+.product .name{font-weight:700}.product .price{font-weight:800;color:var(--primary)}
+.product .foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.stepper button{border:0;background:var(--soft);color:var(--text);width:30px;height:30px;font-size:16px}
+.stepper span{min-width:30px;text-align:center;font-weight:700}
+
+/* ---------- سبد (کشو) ---------- */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(440px,100vw);background:var(--surface);z-index:41;transform:translateX(-105%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:var(--shadow-lg)}
+.drawer.open{transform:translateX(0)}
+.drawer header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border)}
+.drawer .body{flex:1;overflow:auto;padding:14px 16px}
+.cart-line{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--border)}
+.cart-line .ic{font-size:26px}.cart-line .info{flex:1;min-width:0}
+.cart-line .t{font-weight:700;font-size:14px}
+.sum-row{display:flex;justify-content:space-between;padding:4px 0;font-size:14px}
+.sum-row.total{font-weight:800;font-size:17px;border-top:2px solid var(--border);margin-top:6px;padding-top:8px}
+
+/* ---------- جدول و کد و کلید-مقدار ---------- */
+pre,.console{margin:0;background:var(--code);color:var(--code-text);padding:12px;border-radius:11px;direction:ltr;text-align:left;overflow:auto;max-height:320px;font-size:12.5px;white-space:pre-wrap;word-break:break-word;font-family:Consolas,Menlo,monospace}
+code{direction:ltr;unicode-bidi:embed;background:var(--soft);padding:0 6px;border-radius:6px;font-size:13px}
+.kv-row{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed var(--border);font-size:14px}
+.kv-row dt{color:var(--muted);min-width:130px;flex:none}.kv-row dd{margin:0;flex:1;word-break:break-word}
+dl{margin:4px 0}
+
+/* ---------- نقشه‌ی سرویس‌ها و ردیابی ---------- */
+.flow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:stretch}
+.node{flex:1 1 150px;background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center;font-size:13px}
+.node b{display:block;font-size:14px}.arrow{align-self:center;color:var(--muted);font-size:20px}
+.trace-row{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:13px}
+.trace-row .bar{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--primary),var(--primary-2));grid-column:2 / 4}
+
+/* ---------- حالت‌های خالی/بارگذاری، Toast ---------- */
+.empty{text-align:center;padding:34px 16px;color:var(--muted)}.empty .ic{font-size:42px}
+.skeleton{min-height:170px;display:flex;flex-direction:column;gap:12px}
+.skeleton i{display:block;height:16px;border-radius:8px;background:linear-gradient(90deg,var(--soft),var(--border),var(--soft));background-size:200% 100%;animation:shimmer 1.2s infinite}
+.skeleton i:first-child{height:60px}
+@keyframes shimmer{to{background-position:-200% 0}}
+.spinner{width:15px;height:15px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;display:inline-block;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#toasts{position:fixed;bottom:16px;inset-inline-start:16px;display:grid;gap:8px;z-index:60}
+.toast{background:#111827;color:#fff;border-radius:11px;padding:8px 16px;font-size:14px;box-shadow:var(--shadow-lg);animation:pop .2s}
+.toast.ok{background:var(--ok)}.toast.bad{background:var(--bad)}
+@keyframes pop{from{transform:translateY(8px);opacity:0}}
+footer{margin:30px 0 22px;text-align:center;color:var(--muted);font-size:13px}
+details.card summary{cursor:pointer;font-weight:700}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}

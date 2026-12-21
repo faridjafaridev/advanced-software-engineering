@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ======================================================================
+   WSDL 1.1 — قرارداد سرویس قیمت‌گذاری (PricingService)
+  ======================================================================
+   WSDL (Web Services Description Language) یک سند XML است که «قرارداد» سرویس را مستقل از زبان توصیف می‌کند:
+     types     → ساختار داده‌های ورودی/خروجی (XML Schema)
+     message   → پیام‌های ورودی و خروجی هر عملیات
+     portType  → مجموعه‌ی عملیات (مثل یک Interface)
+     binding   → نحوه‌ی انتقال: SOAP روی HTTP، سبک document/literal
+     service   → آدرس واقعی سرویس (__ENDPOINT__ هنگام ارائه‌ی فایل با آدرس درست جایگزین می‌شود)
+-->
+<definitions name="PricingService"
+    targetNamespace="urn:sae:pricing"
+    xmlns="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:tns="urn:sae:pricing"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+  <!-- ===== types: ساختار داده‌ها ===== -->
+  <types>
+    <xsd:schema targetNamespace="urn:sae:pricing" elementFormDefault="qualified">
+
+      <!-- عملیات ۱: محاسبه‌ی مبالغ -->
+      <xsd:element name="CalculateTotals">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="subtotal"   type="xsd:long"/>
+          <xsd:element name="couponCode" type="xsd:string" minOccurs="0"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="CalculateTotalsResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="subtotal"        type="xsd:long"/>
+          <xsd:element name="couponCode"      type="xsd:string"/>
+          <xsd:element name="couponApplied"   type="xsd:boolean"/>
+          <xsd:element name="discountPercent" type="xsd:int"/>
+          <xsd:element name="discount"        type="xsd:long"/>
+          <xsd:element name="taxable"         type="xsd:long"/>
+          <xsd:element name="taxRate"         type="xsd:int"/>
+          <xsd:element name="tax"             type="xsd:long"/>
+          <xsd:element name="total"           type="xsd:long"/>
+          <xsd:element name="message"         type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <!-- عملیات ۲: اعتبارسنجی کد تخفیف -->
+      <xsd:element name="ValidateCoupon">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="couponCode" type="xsd:string"/>
+          <xsd:element name="subtotal"   type="xsd:long"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="ValidateCouponResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="valid"   type="xsd:boolean"/>
+          <xsd:element name="percent" type="xsd:int"/>
+          <xsd:element name="message" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <!-- عملیات ۳: نرخ مالیات -->
+      <xsd:element name="GetTaxRate">
+        <xsd:complexType><xsd:sequence/></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetTaxRateResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="taxRate" type="xsd:int"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+    </xsd:schema>
+  </types>
+
+  <!-- ===== message: پیام‌های ورودی/خروجی ===== -->
+  <message name="CalculateTotalsIn"><part name="parameters" element="tns:CalculateTotals"/></message>
+  <message name="CalculateTotalsOut"><part name="parameters" element="tns:CalculateTotalsResponse"/></message>
+  <message name="ValidateCouponIn"><part name="parameters" element="tns:ValidateCoupon"/></message>
+  <message name="ValidateCouponOut"><part name="parameters" element="tns:ValidateCouponResponse"/></message>
+  <message name="GetTaxRateIn"><part name="parameters" element="tns:GetTaxRate"/></message>
+  <message name="GetTaxRateOut"><part name="parameters" element="tns:GetTaxRateResponse"/></message>
+
+  <!-- ===== portType: عملیات سرویس (مثل Interface) ===== -->
+  <portType name="PricingPortType">
+    <operation name="CalculateTotals">
+      <documentation>محاسبه‌ی تخفیف، مالیات و مبلغ نهایی برای یک جمع کل و کد تخفیف اختیاری</documentation>
+      <input message="tns:CalculateTotalsIn"/><output message="tns:CalculateTotalsOut"/>
+    </operation>
+    <operation name="ValidateCoupon">
+      <documentation>بررسی معتبر بودن یک کد تخفیف برای مبلغ مشخص</documentation>
+      <input message="tns:ValidateCouponIn"/><output message="tns:ValidateCouponOut"/>
+    </operation>
+    <operation name="GetTaxRate">
+      <documentation>نرخ مالیات جاری (درصد)</documentation>
+      <input message="tns:GetTaxRateIn"/><output message="tns:GetTaxRateOut"/>
+    </operation>
+  </portType>
+
+  <!-- ===== binding: SOAP روی HTTP، سبک document/literal ===== -->
+  <binding name="PricingBinding" type="tns:PricingPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="CalculateTotals">
+      <soap:operation soapAction="urn:sae:pricing#CalculateTotals"/>
+      <input><soap:body use="literal"/></input><output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="ValidateCoupon">
+      <soap:operation soapAction="urn:sae:pricing#ValidateCoupon"/>
+      <input><soap:body use="literal"/></input><output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="GetTaxRate">
+      <soap:operation soapAction="urn:sae:pricing#GetTaxRate"/>
+      <input><soap:body use="literal"/></input><output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+
+  <!-- ===== service: آدرس سرویس ===== -->
+  <service name="PricingService">
+    <documentation>سرویس قیمت‌گذاری فروشگاه (تمرین مهندسی نرم‌افزار پیشرفته)</documentation>
+    <port name="PricingPort" binding="tns:PricingBinding">
+      <soap:address location="__ENDPOINT__"/>
+    </port>
+  </service>
+</definitions>

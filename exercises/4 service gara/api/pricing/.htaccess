@@ -1,0 +1,11 @@
+# سرویس SOAP: فقط یک نقطه‌ی ورود (index.php). فایل قالب WSDL مستقیم از مرورگر باز نمی‌شود؛
+# باید از طریق  ?wsdl  ارائه شود تا آدرس واقعی سرویس در آن قرار بگیرد.
+DirectoryIndex index.php
+<FilesMatch "\.wsdl$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Deny from all
+  </IfModule>
+</FilesMatch>
