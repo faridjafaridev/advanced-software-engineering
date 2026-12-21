@@ -1,0 +1,7 @@
+# هر آدرسی که فایل واقعی نباشد (مثل /products/3) به index.php همین سرویس می‌رود
+DirectoryIndex index.php
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^ index.php [L]
+</IfModule>

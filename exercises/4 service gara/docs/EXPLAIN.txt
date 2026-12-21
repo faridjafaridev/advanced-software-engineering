@@ -1,0 +1,33 @@
+راهنمای توضیح پروژه به استاد
+================================
+یک جمله برای شروع
+  «یک فروشگاه تک‌صفحه‌ای ساختم که از چهار سرویس مستقل تشکیل شده: کاتالوگ، ارسال و سفارش به‌صورت REST و قیمت‌گذاری با SOAP و WSDL؛
+   سرویس سفارش سه سرویس دیگر را هماهنگ می‌کند و صفحه فقط مصرف‌کننده است.»
+
+ترتیب پیشنهادی نمایش
+  ۱) تب «فروشگاه»: جستجو (روی سرور انجام می‌شود)، فیلتر دسته، مرتب‌سازی ← یک کالا اضافه کن.
+  ۲) سبد: شهر را انتخاب کن و کد SAE10 را بزن ← مبلغ‌ها زنده محاسبه می‌شوند. بگو: «صفحه فقط با سرویس سفارش حرف زد؛
+     آن سرویس در پشت صحنه کاتالوگ (REST)، قیمت‌گذاری (SOAP) و ارسال (REST) را صدا زد».
+  ۳) سفارش را ثبت کن ← «مسیر پردازش» را نشان بده (ردیابی همکاری سرویس‌ها).
+  ۴) تب «سفارش‌ها»: جزئیات و لغو (موجودی به کاتالوگ برمی‌گردد).
+  ۵) تب «سرویس‌ها»: نقشه‌ی سرویس‌ها از رجیستری، سلامت هر سرویس.
+  ۶) تب «کاوشگر WSDL»: عملیات‌ها از روی WSDL خوانده می‌شوند؛ CalculateTotals را اجرا کن و پاکت درخواست/پاسخ را نشان بده.
+  ۷) فایل‌ها: api/pricing/pricing.wsdl ، api/orders/logic.php ، api/shared/http.php ، assets/js/core/http.js
+
+مسیر یک سفارش (کد)
+  views/cart.js (submit) → services/api.js (ordersApi.create) → POST api/orders/ → orders/index.php → orders_place (logic.php)
+  → orders_quote: ServiceClient::json (کاتالوگ) ، ServiceClient::soap (قیمت‌گذاری) ، ServiceClient::json (ارسال)
+  → رزرو موجودی (POST /products/{id}/reserve) → ذخیره در data/orders.json → پاسخ 201 + هدر Location
+
+سؤال‌ها و پاسخ‌های کوتاه
+  • SOA چیست؟ معماری‌ای که نرم‌افزار را از «سرویس»‌های مستقل با قرارداد مشخص می‌سازد که از طریق شبکه همکاری می‌کنند.
+  • سرویس‌ها چطور مستقل‌اند؟ هرکدام پوشه، داده (data/catalog.json ، data/orders.json) و قرارداد جدا دارد؛ کد همدیگر را include نمی‌کنند؛
+    فقط یک کتابخانه‌ی مشترک زیرساخت (api/shared) دارند که منطق کسب‌وکار ندارد.
+  • REST کجاست؟ منبع‌ها (/products/3 ، /orders/ORD-1001) ، روش‌های HTTP ، کدهای 200/201/404/409/422 ، هدر Location ، پیوندهای _links ، بی‌حالتی.
+  • WSDL کجاست؟ api/pricing/pricing.wsdl: types (XML Schema) ، message ، portType (عملیات‌ها) ، binding (SOAP روی HTTP، document/literal) ، service (آدرس).
+  • فرق REST و SOAP؟ REST: منبع + روش‌های HTTP + معمولاً JSON، سبک و ساده. SOAP: پیام‌رسانی XML با پاکت و قرارداد رسمی WSDL.
+  • Reusability؟ سرور: Router/Request/Response/JsonStore/ServiceClient/ابزار SOAP برای هر چهار سرویس. صفحه: h()، HttpClient←RestClient/SoapClient،
+    resource() برای کالا و سفارش، createStore برای سبد و ردیابی، اجزای UI (Button، Badge، EmptyState، ...).
+  • Orchestration؟ سرویس سفارش ترتیب فراخوانی سرویس‌ها را مدیریت می‌کند. Compensation: اگر رزرو یک کالا شکست بخورد، رزروهای قبلی آزاد می‌شوند.
+  • امنیت؟ ورودی‌ها اعتبارسنجی می‌شوند؛ XML با LIBXML_NONET خوانده می‌شود (XXE)؛ متن‌ها با createTextNode ساخته می‌شوند (XSS)؛ پوشه‌های data و shared از بیرون بسته‌اند.
+  • چرا JSON فایل و نه پایگاه داده؟ چون هاست اشتراکی ساده‌ترین مسیر را می‌خواهد؛ JsonStore با قفل فایل داده را حفظ می‌کند و با پایگاه داده جایگزین‌شدنی است.
