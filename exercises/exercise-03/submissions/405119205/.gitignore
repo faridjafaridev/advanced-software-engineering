@@ -1,0 +1,20 @@
+# SQLite database files (Feedback Service)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Build output
+bin/
+obj/
+
+# .NET tool manifest local tools
+.tools/
+
+# VS Code
+.vscode/
+
+# IDE
+.idea/
+*.user
+*.suo
