@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>راهنمای توسعه‌دهنده — مستندات ShortLink</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .doc{display:grid;grid-template-columns:190px 1fr;gap:28px;margin-top:20px}
+    @media(max-width:760px){.doc{grid-template-columns:1fr}}
+    .side{font-size:14px}.side a{display:block;padding:3px 8px;text-decoration:none;color:var(--muted);border-right:2px solid transparent}
+    .side a.on{color:var(--text);border-right-color:var(--accent);font-weight:bold}
+    article h1{margin-top:0}article img{max-width:100%;border:1px solid var(--line);border-radius:4px;background:#fff}
+    article table{margin:10px 0}article blockquote{margin:10px 0;padding:2px 12px;border-right:3px solid var(--line);color:var(--muted)}
+  </style>
+</head>
+<body data-page="docs" data-root="../">
+<main class="wrap"><div class="doc">
+<nav class="side"><a href="index.html">فهرست</a><a href="srs.html">نیازمندی‌ها (SRS)</a><a href="design.html">طراحی (SDD)</a><a href="api.html">مرجع API</a><a href="developer-guide.html" class="on">راهنمای توسعه‌دهنده</a><a href="test-plan.html">طرح و گزارش تست</a><a href="tests.html">اجرای تست‌ها</a><a href="deployment.html">استقرار</a><a href="policies.html">سیاست‌ها</a><a href="user-guide.html">راهنمای کاربر</a><a href="explain.html">راهنمای ارائه</a></nav>
+<article id="doc">
+<h1>راهنمای توسعه‌دهنده</h1>
+<p>این راهنما نشان می‌دهد چطور در <strong>۵ دقیقه</strong> از API سرویس ShortLink در برنامه‌ی خودتان استفاده کنید. جزئیات هر مسیر در <a href="api.html">مرجع API</a> است.</p>
+<h2>۱. شروع سریع</h2>
+<p><strong>گام ۱ — دریافت کلید.</strong> از <a href="../developers.html">صفحه‌ی توسعه‌دهندگان</a> یا با curl:</p>
+<pre><code class="language-bash">curl -X POST {BASE}/api/v1/keys \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#39;{&quot;name&quot;: &quot;برنامه‌ی من&quot;}&#39;
+</code></pre>
+<p>پاسخ (کد 201) شامل <code>api_key</code> است. <strong>کلید فقط همین یک‌بار نمایش داده می‌شود</strong>؛ آن را نگه دارید.</p>
+<p><strong>گام ۲ — ساخت لینک.</strong></p>
+<pre><code class="language-bash">curl -X POST {BASE}/api/v1/links \
+  -H &quot;Authorization: Bearer sk_شما&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#39;{&quot;url&quot;: &quot;https://example.com/a/very/long/page&quot;}&#39;
+</code></pre>
+<p><strong>گام ۳ — خواندن آمار.</strong></p>
+<pre><code class="language-bash">curl {BASE}/api/v1/links/k7Fa9x/stats -H &quot;Authorization: Bearer sk_شما&quot;
+</code></pre>
+<h2>۲. اصول کلی</h2>
+<table>
+<thead>
+<tr>
+<th>مورد</th>
+<th>مقدار</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>نشانی پایه</td>
+<td><code>{BASE}/api/v1</code></td>
+</tr>
+<tr>
+<td>قالب داده</td>
+<td>JSON با UTF-8</td>
+</tr>
+<tr>
+<td>احراز هویت</td>
+<td><code>Authorization: Bearer &lt;key&gt;</code> <strong>یا</strong> <code>X-API-Key: &lt;key&gt;</code></td>
+</tr>
+<tr>
+<td>زمان‌ها</td>
+<td>ISO 8601 در UTC، مثل <code>2026-12-21T10:30:00Z</code></td>
+</tr>
+<tr>
+<td>CORS</td>
+<td>فعال؛ از مرورگر سایت‌های دیگر هم قابل‌فراخوانی است (کلید را در کد عمومی نگذارید!)</td>
+</tr>
+</tbody></table>
+<h2>۳. مسیرها در یک نگاه</h2>
+<table>
+<thead>
+<tr>
+<th>روش</th>
+<th>مسیر</th>
+<th>کار</th>
+<th>کد موفق</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/health</code></td>
+<td>سلامت سرویس</td>
+<td>200</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/keys</code></td>
+<td>دریافت کلید</td>
+<td>201</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/me</code></td>
+<td>اطلاعات و مصرف کلید</td>
+<td>200</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/links</code></td>
+<td>ساخت لینک</td>
+<td>201 + <code>Location</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/links?limit=&amp;offset=</code></td>
+<td>فهرست</td>
+<td>200</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/links/{code}</code></td>
+<td>جزئیات</td>
+<td>200</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/links/{code}</code></td>
+<td>حذف</td>
+<td>204</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/links/{code}/stats</code></td>
+<td>آمار</td>
+<td>200</td>
+</tr>
+</tbody></table>
+<h2>۴. نمونه‌کد</h2>
+<h3>JavaScript (Node 18+ یا مرورگر)</h3>
+<pre><code class="language-js">const res = await fetch(&#39;{BASE}/api/v1/links&#39;, {
+  method: &#39;POST&#39;,
+  headers: { &#39;Authorization&#39;: &#39;Bearer &#39; + KEY, &#39;Content-Type&#39;: &#39;application/json&#39; },
+  body: JSON.stringify({ url: &#39;https://example.com/long&#39;, alias: &#39;my-page&#39;, expires_in_days: 30 })
+});
+if (res.status === 201) console.log((await res.json()).short_url);
+else console.error((await res.json()).error);
+</code></pre>
+<h3>با SDK</h3>
+<pre><code class="language-js">const api = new LinkShortSDK.LinkShort({ baseUrl: &#39;{BASE}/api/v1&#39;, apiKey: KEY });
+try {
+  const link = await api.createLink({ url: &#39;https://example.com/long&#39; });
+  console.log(link.short_url, api.rateLimit.remaining);
+} catch (e) {
+  if (e.code === &#39;alias_taken&#39;) { /* alias دیگری انتخاب کنید */ }
+}
+</code></pre>
+<h3>PHP</h3>
+<pre><code class="language-php">$ch = curl_init(&#39;{BASE}/api/v1/links&#39;);
+curl_setopt_array($ch, [
+  CURLOPT_POST =&gt; true, CURLOPT_RETURNTRANSFER =&gt; true,
+  CURLOPT_HTTPHEADER =&gt; [&#39;Authorization: Bearer &#39; . $key, &#39;Content-Type: application/json&#39;],
+  CURLOPT_POSTFIELDS =&gt; json_encode([&#39;url&#39; =&gt; &#39;https://example.com/long&#39;]),
+]);
+$link = json_decode(curl_exec($ch), true);
+echo $link[&#39;short_url&#39;];
+</code></pre>
+<h3>Python</h3>
+<pre><code class="language-python">import requests
+r = requests.post(&#39;{BASE}/api/v1/links&#39;,
+                  headers={&#39;Authorization&#39;: &#39;Bearer &#39; + KEY},
+                  json={&#39;url&#39;: &#39;https://example.com/long&#39;})
+r.raise_for_status()
+print(r.json()[&#39;short_url&#39;])
+</code></pre>
+<h2>۵. صفحه‌بندی</h2>
+<p><code>GET /links?limit=50&amp;offset=100</code> — <code>limit</code> از ۱ تا ۱۰۰ (پیش‌فرض ۲۰). پاسخ شامل <code>total</code> است؛ تا وقتی <code>offset + items.length &lt; total</code> صفحه‌ی بعد را بخوانید. متد <code>listAll()</code> در SDK همین کار را می‌کند.</p>
+<h2>۶. سقف نرخ</h2>
+<p>هر کلید ۶۰ درخواست در دقیقه. هر پاسخ این هدرها را دارد: <code>X-RateLimit-Limit</code>، <code>X-RateLimit-Remaining</code>، <code>X-RateLimit-Reset</code> (زمان یونیکس). اگر از سقف عبور کنید، پاسخ <strong>429</strong> و هدر <code>Retry-After</code> (ثانیه) برمی‌گردد. توصیه: قبل از تکرار صبر کنید و برای خطاهای مکرر زمان انتظار را افزایش دهید (Exponential Backoff).</p>
+<h2>۷. خطاها</h2>
+<p>قالب همیشه یکی است: <code>{&quot;error&quot;: {&quot;status&quot;, &quot;code&quot;, &quot;message&quot;, &quot;details&quot;}}</code>. برنامه‌ی شما باید روی <code>code</code> تصمیم بگیرد، نه روی متن پیام.</p>
+<table>
+<thead>
+<tr>
+<th>کد HTTP</th>
+<th><code>code</code></th>
+<th>معنی</th>
+<th>چه کنم؟</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>400</td>
+<td><code>invalid_json</code></td>
+<td>بدنه JSON معتبر نیست</td>
+<td>قالب بدنه را درست کنید</td>
+</tr>
+<tr>
+<td>401</td>
+<td><code>missing_api_key</code></td>
+<td>کلید ارسال نشده</td>
+<td>هدر Authorization بگذارید</td>
+</tr>
+<tr>
+<td>401</td>
+<td><code>invalid_api_key</code></td>
+<td>کلید اشتباه است</td>
+<td>کلید را بررسی/بازسازی کنید</td>
+</tr>
+<tr>
+<td>403</td>
+<td><code>quota_exceeded</code></td>
+<td>سقف ۵۰۰ لینک پر شده</td>
+<td>لینک‌های قدیمی را حذف کنید</td>
+</tr>
+<tr>
+<td>404</td>
+<td><code>link_not_found</code></td>
+<td>لینک نیست یا مال شما نیست</td>
+<td>کد را بررسی کنید</td>
+</tr>
+<tr>
+<td>404</td>
+<td><code>not_found</code></td>
+<td>مسیر وجود ندارد</td>
+<td>نشانی را بررسی کنید</td>
+</tr>
+<tr>
+<td>405</td>
+<td><code>method_not_allowed</code></td>
+<td>روش HTTP نادرست (هدر <code>Allow</code> را ببینید)</td>
+<td>روش را عوض کنید</td>
+</tr>
+<tr>
+<td>409</td>
+<td><code>alias_taken</code></td>
+<td>alias قبلاً گرفته شده</td>
+<td>alias دیگری بدهید</td>
+</tr>
+<tr>
+<td>422</td>
+<td><code>validation_error</code></td>
+<td>ورودی نامعتبر؛ <code>details</code> پیام هر فیلد را دارد</td>
+<td>فیلدها را اصلاح کنید</td>
+</tr>
+<tr>
+<td>429</td>
+<td><code>rate_limited</code></td>
+<td>سقف نرخ پر شده</td>
+<td><code>Retry-After</code> ثانیه صبر کنید</td>
+</tr>
+<tr>
+<td>500</td>
+<td><code>internal_error</code> / <code>storage_unavailable</code></td>
+<td>خطای سرور</td>
+<td>بعداً تلاش کنید</td>
+</tr>
+</tbody></table>
+<p>نمونه‌ی خطای 422:</p>
+<pre><code class="language-json">{ &quot;error&quot;: { &quot;status&quot;: 422, &quot;code&quot;: &quot;validation_error&quot;, &quot;message&quot;: &quot;ورودی نامعتبر است&quot;,
+             &quot;details&quot;: { &quot;url&quot;: &quot;فقط پروتکل http و https مجاز است&quot; } } }
+</code></pre>
+<h2>۸. نسخه‌بندی</h2>
+<p>نسخه در مسیر است (<code>/api/v1</code>). تغییرهای سازگار (افزودن فیلد جدید به پاسخ، مسیر جدید) در همان نسخه می‌آیند، پس <strong>فیلدهای ناشناخته را نادیده بگیرید</strong>. تغییر ناسازگار فقط در <code>/api/v2</code> انجام می‌شود و <code>v1</code> حداقل ۶ ماه بعد از اعلام ادامه می‌یابد.</p>
+<h2>۹. توصیه‌های امنیتی</h2>
+<ul>
+<li>کلید را در کد سمت کلاینتِ عمومی (مرورگر کاربران) قرار ندهید؛ از سرور خودتان صدا بزنید.</li>
+<li>کلید را در متغیر محیطی نگه دارید و در Git ثبت نکنید.</li>
+<li>اگر کلید لو رفت، کلید جدید بگیرید و از کلید قدیمی استفاده نکنید.</li>
+</ul>
+<h2>۱۰. پرسش‌های متداول</h2>
+<p><strong>آیا می‌شود مقصد یک لینک را عوض کرد؟</strong> خیر؛ لینک را حذف و دوباره بسازید (alias را می‌شود دوباره استفاده کرد).
+<strong>لینک‌ها تا کی می‌مانند؟</strong> تا حذف یا انقضا. <strong>اگر Authorization به سرور نرسید؟</strong> از <code>X-API-Key</code> استفاده کنید.</p>
+
+</article></div></main>
+<script src="../assets/linkshort-sdk.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+  // نشانی واقعی سایت را جایگزین {BASE} در نمونه‌کدها می‌کنیم
+  (function () {
+    var base = new URL('../', location.href).href.replace(/\/$/, '');
+    var a = document.getElementById('doc');
+    a.innerHTML = a.innerHTML.split('{BASE}').join(base);
+  })();
+</script>
+</body></html>

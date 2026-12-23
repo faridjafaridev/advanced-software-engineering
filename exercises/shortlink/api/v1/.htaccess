@@ -1,0 +1,10 @@
+# هر آدرسی که فایل واقعی نباشد (مثل /links/abc123) به index.php می‌رود
+DirectoryIndex index.php
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # بعضی هاست‌ها (FastCGI/CGI) هدر Authorization را به PHP نمی‌دهند؛ اینجا آن را در متغیر محیطی نگه می‌داریم
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^ index.php [L]
+</IfModule>

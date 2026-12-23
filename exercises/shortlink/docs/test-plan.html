@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>طرح و گزارش تست — مستندات ShortLink</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .doc{display:grid;grid-template-columns:190px 1fr;gap:28px;margin-top:20px}
+    @media(max-width:760px){.doc{grid-template-columns:1fr}}
+    .side{font-size:14px}.side a{display:block;padding:3px 8px;text-decoration:none;color:var(--muted);border-right:2px solid transparent}
+    .side a.on{color:var(--text);border-right-color:var(--accent);font-weight:bold}
+    article h1{margin-top:0}article img{max-width:100%;border:1px solid var(--line);border-radius:4px;background:#fff}
+    article table{margin:10px 0}article blockquote{margin:10px 0;padding:2px 12px;border-right:3px solid var(--line);color:var(--muted)}
+  </style>
+</head>
+<body data-page="docs" data-root="../">
+<main class="wrap"><div class="doc">
+<nav class="side"><a href="index.html">فهرست</a><a href="srs.html">نیازمندی‌ها (SRS)</a><a href="design.html">طراحی (SDD)</a><a href="api.html">مرجع API</a><a href="developer-guide.html">راهنمای توسعه‌دهنده</a><a href="test-plan.html" class="on">طرح و گزارش تست</a><a href="tests.html">اجرای تست‌ها</a><a href="deployment.html">استقرار</a><a href="policies.html">سیاست‌ها</a><a href="user-guide.html">راهنمای کاربر</a><a href="explain.html">راهنمای ارائه</a></nav>
+<article id="doc">
+<h1>طرح و گزارش تست</h1>
+<h2>۱. هدف و راهبرد</h2>
+<p>اثبات اینکه سرویس به الزامات <a href="srs.html">سند نیازمندی‌ها</a> عمل می‌کند. سه لایه‌ی تست داریم:</p>
+<table>
+<thead>
+<tr>
+<th>لایه</th>
+<th>ابزار</th>
+<th>چه چیزی را می‌سنجد</th>
+<th>اجرا</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>تست واحد</td>
+<td><code>api/tests.php</code></td>
+<td>توابع خالص: اعتبارسنجی نشانی/alias، کد تصادفی، انقضا، آمار، سقف نرخ، <code>JsonStore</code></td>
+<td>باز کردن صفحه روی هاست</td>
+</tr>
+<tr>
+<td>تست قرارداد (Contract)</td>
+<td><code>tests/contract.js</code> — ۲۷ تست</td>
+<td>رفتار API از بیرون، دقیقاً مطابق مستندات</td>
+<td><a href="tests.html">docs/tests.html</a> یا <code>node tests/run-node.js</code></td>
+</tr>
+<tr>
+<td>تست دستی رابط</td>
+<td>چک‌لیست بخش ۵</td>
+<td>رابط وب، تجربه‌ی کاربر</td>
+<td>انسان</td>
+</tr>
+</tbody></table>
+<p>تست‌های قرارداد با همان <strong>SDK</strong> نوشته شده‌اند که به مشتریان داده می‌شود؛ پس اگر SDK یا API خراب شود تست‌ها قرمز می‌شوند.</p>
+<h2>۲. محیط</h2>
+<p>هاست اشتراکی cPanel با PHP 7.2+؛ مرورگر امروزی یا Node.js 18+. هر اجرای تست قرارداد ۲ کلید API می‌سازد (سقف: ۱۰ کلید در ساعت برای هر IP) و لینک‌های آزمایشی را پاک می‌کند.</p>
+<h2>۳. موارد تست قرارداد</h2>
+<table>
+<thead>
+<tr>
+<th>شناسه</th>
+<th>شرح</th>
+<th>نتیجه‌ی مورد انتظار</th>
+<th>الزام</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>T01</td>
+<td><code>GET /health</code></td>
+<td>200 و <code>status: ok</code></td>
+<td>FR-14</td>
+</tr>
+<tr>
+<td>T02</td>
+<td><code>GET /openapi.json</code></td>
+<td>ساختار OpenAPI شامل <code>/links</code> و <code>/keys</code></td>
+<td>FR-14</td>
+</tr>
+<tr>
+<td>T03</td>
+<td>مسیر ناموجود</td>
+<td>404 با <code>code: not_found</code></td>
+<td>FR-13</td>
+</tr>
+<tr>
+<td>T04</td>
+<td><code>POST /keys</code> با نام کوتاه</td>
+<td>422 و <code>details.name</code></td>
+<td>FR-01, FR-13</td>
+</tr>
+<tr>
+<td>T05</td>
+<td><code>POST /keys</code> با ایمیل نامعتبر</td>
+<td>422</td>
+<td>FR-01</td>
+</tr>
+<tr>
+<td>T06</td>
+<td><code>POST /keys</code> معتبر</td>
+<td>201 و کلید با الگوی <code>sk_</code> + ۳۲ هگز</td>
+<td>FR-01</td>
+</tr>
+<tr>
+<td>T07</td>
+<td>درخواست بدون کلید</td>
+<td>401 <code>missing_api_key</code></td>
+<td>FR-02</td>
+</tr>
+<tr>
+<td>T08</td>
+<td>کلید اشتباه</td>
+<td>401 <code>invalid_api_key</code></td>
+<td>FR-02</td>
+</tr>
+<tr>
+<td>T09</td>
+<td><code>GET /me</code></td>
+<td>نام کلید و سقف نرخ</td>
+<td>FR-02, FR-12</td>
+</tr>
+<tr>
+<td>T10</td>
+<td>هدرهای <code>X-RateLimit-*</code></td>
+<td>وجود دارند و <code>remaining</code> یکی کم می‌شود</td>
+<td>FR-12</td>
+</tr>
+<tr>
+<td>T11</td>
+<td><code>POST /links</code> ساده</td>
+<td>201، هدر <code>Location</code>، code شش‌نویسه، <code>clicks=0</code></td>
+<td>FR-03</td>
+</tr>
+<tr>
+<td>T12</td>
+<td><code>POST /links</code> با alias و انقضا</td>
+<td>code همان alias و <code>expires_at</code> پر</td>
+<td>FR-04, FR-06</td>
+</tr>
+<tr>
+<td>T13</td>
+<td>alias تکراری</td>
+<td>409 <code>alias_taken</code></td>
+<td>FR-04</td>
+</tr>
+<tr>
+<td>T14</td>
+<td>نشانی <code>javascript:</code></td>
+<td>422 و <code>details.url</code></td>
+<td>FR-05</td>
+</tr>
+<tr>
+<td>T15</td>
+<td>alias نامعتبر و رزروشده</td>
+<td>422</td>
+<td>FR-04</td>
+</tr>
+<tr>
+<td>T16</td>
+<td><code>expires_in_days</code> برابر ۰ و ۴۰۰</td>
+<td>422</td>
+<td>FR-06</td>
+</tr>
+<tr>
+<td>T17</td>
+<td>JSON خراب</td>
+<td>400 <code>invalid_json</code></td>
+<td>FR-13</td>
+</tr>
+<tr>
+<td>T18</td>
+<td><code>GET /links/{code}</code></td>
+<td>همان لینک</td>
+<td>FR-10</td>
+</tr>
+<tr>
+<td>T19</td>
+<td><code>GET /links</code></td>
+<td>جدیدترین اول، <code>total</code> درست</td>
+<td>FR-09</td>
+</tr>
+<tr>
+<td>T20</td>
+<td><code>limit=1&amp;offset=1</code></td>
+<td>یک آیتم صحیح</td>
+<td>FR-09</td>
+</tr>
+<tr>
+<td>T21</td>
+<td><code>limit=abc</code></td>
+<td>422</td>
+<td>FR-09</td>
+</tr>
+<tr>
+<td>T22</td>
+<td><code>GET /s/{code}</code></td>
+<td>302 به مقصد</td>
+<td>FR-07</td>
+</tr>
+<tr>
+<td>T23</td>
+<td><code>GET /links/{code}/stats</code></td>
+<td><code>total_clicks=1</code>، ۳۰ روز، ارجاع‌دهنده</td>
+<td>FR-08</td>
+</tr>
+<tr>
+<td>T24</td>
+<td>کلید دیگر لینک را بخواند</td>
+<td>404 <code>link_not_found</code></td>
+<td>FR-11</td>
+</tr>
+<tr>
+<td>T25</td>
+<td><code>DELETE /links/{code}</code></td>
+<td>204 بدون بدنه</td>
+<td>FR-10</td>
+</tr>
+<tr>
+<td>T26</td>
+<td>بعد از حذف</td>
+<td>GET و لینک کوتاه هر دو 404</td>
+<td>FR-07, FR-10</td>
+</tr>
+<tr>
+<td>T27</td>
+<td><code>DELETE /links</code> (روش نامجاز)</td>
+<td>405 و هدر <code>Allow</code></td>
+<td>FR-13</td>
+</tr>
+</tbody></table>
+<h2>۴. تست واحد (<code>api/tests.php</code>)</h2>
+<p>۲۸ ادعا درباره‌ی: نشانی‌های معتبر/نامعتبر (http، https، javascript:، ftp، فاصله، نام‌کاربری، طول، نشانی خود سرویس)، alias (معتبر، کوتاه، نویسه‌ی غیرمجاز، رزروشده)، کد تصادفی (طول، الفبا، یکتایی)، انقضا (سه حالت)، آمار (۳۰ روز، ترتیب ارجاع‌دهنده‌ها)، هش کلید، سقف نرخ (مجاز/رد/باقی‌مانده)، و <code>JsonStore</code> (نوشتن، بازگشت بعد از خطا).</p>
+<h2>۵. چک‌لیست تست دستی رابط</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>سناریو</th>
+<th>نتیجه‌ی مورد انتظار</th>
+<th>✔</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>۱</td>
+<td>باز کردن صفحه‌ی اصلی در مرورگر تازه</td>
+<td>کلید خودکار ساخته و یادداشت نمایش داده می‌شود</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>۲</td>
+<td>ثبت نشانی <code>ftp://x</code></td>
+<td>پیام خطا زیر فیلد نشانی</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>۳</td>
+<td>ثبت نشانی معتبر</td>
+<td>لینک کوتاه نمایش داده و در جدول اضافه می‌شود</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>۴</td>
+<td>ثبت دوباره با alias تکراری</td>
+<td>پیام «قبلاً استفاده شده»</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>۵</td>
+<td>کلیک روی «کپی»</td>
+<td>پیام «کپی شد»</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>۶</td>
+<td>باز کردن لینک کوتاه در تب جدید</td>
+<td>رفتن به مقصد؛ شمارنده‌ی کلیک بعد از رفرش زیاد می‌شود</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>۷</td>
+<td>صفحه‌ی «آمار»</td>
+<td>نمودار ۳۰ روزه و جدول ارجاع‌دهنده</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>۸</td>
+<td>«خروجی CSV»</td>
+<td>دانلود <code>links.csv</code> با فارسی درست در Excel</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>۹</td>
+<td>«حذف»</td>
+<td>ردیف حذف شود؛ باز کردن لینک کوتاه 404 دهد</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>۱۰</td>
+<td>صفحه‌ی توسعه‌دهندگان: ساخت کلید</td>
+<td>کلید جدید یک‌بار نمایش و نمونه‌کدها به‌روز می‌شود</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>۱۱</td>
+<td>مرجع API: «امتحان کن» روی <code>/health</code></td>
+<td>پاسخ 200</td>
+<td>☐</td>
+</tr>
+<tr>
+<td>۱۲</td>
+<td>موبایل و حالت تاریک</td>
+<td>چیدمان درست</td>
+<td>☐</td>
+</tr>
+</tbody></table>
+<h2>۶. معیار پذیرش</h2>
+<p>تمام ۲۷ تست قرارداد و همه‌ی تست‌های واحد قبول باشند و چک‌لیست دستی کامل شود.</p>
+<h2>۷. گزارش اجرا (روی هاست نهایی تکمیل شود)</h2>
+<table>
+<thead>
+<tr>
+<th>تاریخ</th>
+<th>آدرس</th>
+<th>واحد</th>
+<th>قرارداد</th>
+<th>چک‌لیست دستی</th>
+<th>اجراکننده</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>……</td>
+<td>……</td>
+<td>… از …</td>
+<td>… از ۲۷</td>
+<td>… از ۱۲</td>
+<td>……</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>فایل <code>test-report.txt</code> که دکمه‌ی «دانلود گزارش» در <a href="tests.html">صفحه‌ی تست</a> می‌دهد، می‌تواند ضمیمه‌ی این گزارش شود.</p>
+</blockquote>
+
+</article></div></main>
+<script src="../assets/linkshort-sdk.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+  // نشانی واقعی سایت را جایگزین {BASE} در نمونه‌کدها می‌کنیم
+  (function () {
+    var base = new URL('../', location.href).href.replace(/\/$/, '');
+    var a = document.getElementById('doc');
+    a.innerHTML = a.innerHTML.split('{BASE}').join(base);
+  })();
+</script>
+</body></html>

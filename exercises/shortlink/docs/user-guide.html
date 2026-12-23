@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>راهنمای کاربر (رابط وب) — مستندات ShortLink</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .doc{display:grid;grid-template-columns:190px 1fr;gap:28px;margin-top:20px}
+    @media(max-width:760px){.doc{grid-template-columns:1fr}}
+    .side{font-size:14px}.side a{display:block;padding:3px 8px;text-decoration:none;color:var(--muted);border-right:2px solid transparent}
+    .side a.on{color:var(--text);border-right-color:var(--accent);font-weight:bold}
+    article h1{margin-top:0}article img{max-width:100%;border:1px solid var(--line);border-radius:4px;background:#fff}
+    article table{margin:10px 0}article blockquote{margin:10px 0;padding:2px 12px;border-right:3px solid var(--line);color:var(--muted)}
+  </style>
+</head>
+<body data-page="docs" data-root="../">
+<main class="wrap"><div class="doc">
+<nav class="side"><a href="index.html">فهرست</a><a href="srs.html">نیازمندی‌ها (SRS)</a><a href="design.html">طراحی (SDD)</a><a href="api.html">مرجع API</a><a href="developer-guide.html">راهنمای توسعه‌دهنده</a><a href="test-plan.html">طرح و گزارش تست</a><a href="tests.html">اجرای تست‌ها</a><a href="deployment.html">استقرار</a><a href="policies.html">سیاست‌ها</a><a href="user-guide.html" class="on">راهنمای کاربر</a><a href="explain.html">راهنمای ارائه</a></nav>
+<article id="doc">
+<h1>راهنمای کاربر (رابط وب)</h1>
+<h2>کوتاه‌کردن یک نشانی</h2>
+<p>۱. صفحه‌ی اصلی را باز کنید. ۲. نشانی بلند را در کادر «نشانی مقصد» بچسبانید. ۳. «کوتاه کن» را بزنید. لینک کوتاه بالای فهرست ظاهر می‌شود؛ با «کپی» آن را بردارید.</p>
+<h2>گزینه‌های بیشتر</h2>
+<ul>
+<li><strong>نام دلخواه (alias):</strong> مثلاً <code>my-page</code> تا لینک شما <code>…/s/my-page</code> شود. فقط حروف انگلیسی، رقم، <code>_</code> و <code>-</code> (۳ تا ۳۰ نویسه).</li>
+<li><strong>مدت اعتبار:</strong> پس از این مدت، لینک «منقضی شده» می‌شود و دیگر کار نمی‌کند.</li>
+</ul>
+<h2>لینک‌های من</h2>
+<p>جدول، لینک‌های شما را نشان می‌دهد (جدیدترین اول). با «نمایش بیشتر» ردیف‌های بعدی بارگذاری می‌شوند.</p>
+<ul>
+<li><strong>آمار:</strong> تعداد کلیک، نمودار ۳۰ روز اخیر و منبع بازدیدها.</li>
+<li><strong>حذف:</strong> لینک برای همیشه حذف می‌شود.</li>
+<li><strong>خروجی CSV:</strong> همه‌ی لینک‌ها را برای Excel ذخیره می‌کند.</li>
+</ul>
+<h2>نکته‌ی مهم درباره‌ی «کلید مرورگر»</h2>
+<p>اولین بار که سایت را باز می‌کنید، یک کلید API برای همین مرورگر ساخته می‌شود و در حافظه‌ی مرورگر می‌ماند. لینک‌های شما به این کلید وصل‌اند؛ اگر حافظه‌ی مرورگر را پاک کنید یا مرورگر دیگری بروید، فهرست خالی دیده می‌شود. برای نگه‌داشتن آن، کلید را از <a href="../developers.html">صفحه‌ی توسعه‌دهندگان</a> یادداشت کنید.</p>
+<h2>حریم خصوصی</h2>
+<p>IP و مرورگر بازدیدکنندگان لینک‌های شما ذخیره نمی‌شود. جزئیات در <a href="policies.html">سیاست‌ها</a>.</p>
+
+</article></div></main>
+<script src="../assets/linkshort-sdk.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+  // نشانی واقعی سایت را جایگزین {BASE} در نمونه‌کدها می‌کنیم
+  (function () {
+    var base = new URL('../', location.href).href.replace(/\/$/, '');
+    var a = document.getElementById('doc');
+    a.innerHTML = a.innerHTML.split('{BASE}').join(base);
+  })();
+</script>
+</body></html>

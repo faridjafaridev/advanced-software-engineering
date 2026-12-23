@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>راهنمای ارائه‌ی پروژه به استاد — مستندات ShortLink</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .doc{display:grid;grid-template-columns:190px 1fr;gap:28px;margin-top:20px}
+    @media(max-width:760px){.doc{grid-template-columns:1fr}}
+    .side{font-size:14px}.side a{display:block;padding:3px 8px;text-decoration:none;color:var(--muted);border-right:2px solid transparent}
+    .side a.on{color:var(--text);border-right-color:var(--accent);font-weight:bold}
+    article h1{margin-top:0}article img{max-width:100%;border:1px solid var(--line);border-radius:4px;background:#fff}
+    article table{margin:10px 0}article blockquote{margin:10px 0;padding:2px 12px;border-right:3px solid var(--line);color:var(--muted)}
+  </style>
+</head>
+<body data-page="docs" data-root="../">
+<main class="wrap"><div class="doc">
+<nav class="side"><a href="index.html">فهرست</a><a href="srs.html">نیازمندی‌ها (SRS)</a><a href="design.html">طراحی (SDD)</a><a href="api.html">مرجع API</a><a href="developer-guide.html">راهنمای توسعه‌دهنده</a><a href="test-plan.html">طرح و گزارش تست</a><a href="tests.html">اجرای تست‌ها</a><a href="deployment.html">استقرار</a><a href="policies.html">سیاست‌ها</a><a href="user-guide.html">راهنمای کاربر</a><a href="explain.html" class="on">راهنمای ارائه</a></nav>
+<article id="doc">
+<h1>راهنمای ارائه‌ی پروژه به استاد</h1>
+<h2>یک جمله برای شروع</h2>
+<p>«یک سرویس وب کوتاه‌کننده‌ی نشانی ساخته‌ام که API عمومی دارد: دیگران با کلید API می‌توانند لینک بسازند و آمار بگیرند؛ رابط وب خودش هم مشتری همین API است. مستندات کامل (نیازمندی، طراحی، مرجع API، تست، استقرار) هم دارد.»</p>
+<h2>ترتیب پیشنهادی نمایش</h2>
+<ol>
+<li>صفحه‌ی اصلی: ساخت لینک با alias و انقضا ← باز کردن لینک ← آمار.</li>
+<li><a href="api.html">مرجع API</a>: «امتحان کن» روی <code>POST /links</code> ← پاسخ 201 و هدر Location.</li>
+<li>خطا را نشان دهید: alias تکراری (409) یا نشانی <code>javascript:</code> (422) ← قالب یکسان خطا.</li>
+<li><a href="test-plan.html">طرح تست</a> و <a href="tests.html">صفحه‌ی تست</a>: اجرای ۲۷ تست قرارداد ← دانلود گزارش.</li>
+<li>کد: <code>api/v1/index.php</code> (مسیرها + <code>protect</code>) ← <code>api/lib/links.php</code> ← <code>assets/linkshort-sdk.js</code>.</li>
+</ol>
+<h2>ترتیب خواندن کد</h2>
+<table>
+<thead>
+<tr>
+<th>فایل</th>
+<th>چه چیزی را نشان می‌دهد</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>api/lib/http.php</code></td>
+<td>Router با الگوی <code>{code}</code>؛ <code>ApiError</code> ← یک جا تبدیل همه‌ی خطاها به JSON</td>
+</tr>
+<tr>
+<td><code>api/v1/index.php</code></td>
+<td>هر مسیر چند خط است؛ <code>protect()</code> = Middleware (احراز هویت + سقف نرخ)</td>
+</tr>
+<tr>
+<td><code>api/lib/auth.php</code></td>
+<td>کلید <code>sk_</code> + هش SHA-256؛ خواندن Bearer یا X-API-Key</td>
+</tr>
+<tr>
+<td><code>api/lib/ratelimit.php</code></td>
+<td>پنجره‌ی ثابت ۶۰ ثانیه‌ای؛ هدرهای <code>X-RateLimit-*</code></td>
+</tr>
+<tr>
+<td><code>api/lib/links.php</code></td>
+<td>همه‌ی قوانین کسب‌وکار: اعتبارسنجی، یکتایی، انقضا، آمار</td>
+</tr>
+<tr>
+<td><code>api/lib/storage.php</code></td>
+<td><code>flock(LOCK_EX)</code> برای جلوگیری از تداخل هم‌زمان</td>
+</tr>
+<tr>
+<td><code>redirect.php</code></td>
+<td>۳۰۲، ثبت کلیک، 404 و 410</td>
+</tr>
+<tr>
+<td><code>api/v1/openapi.json</code></td>
+<td>قرارداد؛ مرجع تعاملی از روی همین ساخته می‌شود</td>
+</tr>
+<tr>
+<td><code>assets/linkshort-sdk.js</code></td>
+<td><code>_request</code> یگانه؛ <code>LinkShortError</code> با <code>status</code> و <code>code</code></td>
+</tr>
+</tbody></table>
+<h2>نکته‌های کلیدی طراحی (برای گفتن)</h2>
+<ul>
+<li><strong>REST:</strong> منبع‌ها اسم‌اند (<code>/links/{code}</code>)؛ POST=ایجاد (201 + Location)، DELETE=حذف (204)، GET=خواندن؛ بی‌حالت؛ کدهای وضعیت معنادار؛ پیوندهای <code>_links</code> در پاسخ.</li>
+<li><strong>امنیت:</strong> هش کلید؛ <code>404</code> به‌جای <code>403</code> برای لینک دیگران؛ فقط http/https؛ ممنوعیت حلقه؛ ذخیره‌نکردن IP.</li>
+<li><strong>Reusability:</strong> یک Router و یک <code>JsonStore</code> برای همه‌ی مسیرها؛ یک تابع <code>_request</code> در SDK برای همه‌ی متدها؛ همان SDK در UI و برای مشتریان؛ <code>protect()</code> روی هر مسیر.</li>
+<li><strong>مستندسازی خودکار:</strong> مرجع API از <code>openapi.json</code> ساخته می‌شود، پس مستندات و API از هم جدا نمی‌شوند.</li>
+<li><strong>۳۰۲ به‌جای ۳۰۱:</strong> برای اینکه کلیک‌ها به سرور برسند و آمار درست بماند.</li>
+</ul>
+<h2>پرسش‌های محتمل</h2>
+<p><strong>چرا کلید را هش می‌کنید؟</strong> مثل رمز عبور؛ اگر فایل <code>data/keys.json</code> لو برود، کلیدهای واقعی لو نمی‌روند.</p>
+<p><strong>چرا لینک دیگران 404 می‌دهد، نه 403؟</strong> تا وجود لینک برای غریبه‌ها فاش نشود (جلوگیری از نشت اطلاعات).</p>
+<p><strong>محدودیت نرخ چطور کار می‌کند؟</strong> برای هر کلید، شمارنده‌ی پنجره‌ی ۶۰ ثانیه‌ای در فایل؛ با هر درخواست یکی زیاد می‌شود؛ بالاتر از ۶۰ ← 429 و <code>Retry-After</code>. عیب روش: در مرز دو پنجره ممکن است کوتاه‌مدت دو برابر سقف عبور شود؛ جایگزین Token Bucket است.</p>
+<p><strong>اگر دو نفر هم‌زمان alias یکسان بگیرند؟</strong> بررسی و نوشتن داخل یک <code>update()</code> زیر قفل انحصاری انجام می‌شود؛ پس فقط یکی موفق و دیگری 409 می‌گیرد.</p>
+<p><strong>چرا پایگاه داده نه؟</strong> هاست اشتراکی و سادگی؛ لایه‌ی ذخیره‌سازی جداست و با SQLite/MySQL قابل‌جایگزینی است (بخش «کارهای آینده» در سند طراحی).</p>
+<p><strong>فرق نسخه‌بندی سازگار و ناسازگار؟</strong> افزودن فیلد سازگار است و نسخه را عوض نمی‌کند؛ حذف/تغییر معنی فیلد ناسازگار است و فقط در <code>/v2</code> می‌آید.</p>
+<p><strong>چطور مطمئنید کار می‌کند؟</strong> سه لایه تست: واحد (PHP)، قرارداد (۲۷ تست از بیرون با SDK) و چک‌لیست دستی؛ هر الزام در ماتریس ردیابی به تست وصل است.</p>
+<p><strong>RESTful بودن را کجا می‌بینید؟</strong> <a href="design.html">سند طراحی</a> و جدول مسیرها در <a href="developer-guide.html">راهنمای توسعه‌دهنده</a>.</p>
+
+</article></div></main>
+<script src="../assets/linkshort-sdk.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+  // نشانی واقعی سایت را جایگزین {BASE} در نمونه‌کدها می‌کنیم
+  (function () {
+    var base = new URL('../', location.href).href.replace(/\/$/, '');
+    var a = document.getElementById('doc');
+    a.innerHTML = a.innerHTML.split('{BASE}').join(base);
+  })();
+</script>
+</body></html>

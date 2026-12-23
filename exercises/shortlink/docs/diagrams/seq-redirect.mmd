@@ -1,0 +1,16 @@
+sequenceDiagram
+  participant B as بازدیدکننده
+  participant W as .htaccess
+  participant D as redirect.php
+  participant S as JsonStore
+  B->>W: GET /s/k7Fa9x
+  W->>D: redirect.php?code=k7Fa9x
+  D->>S: ls_find(code)
+  alt لینک نیست
+    D-->>B: 404 صفحه خطا
+  else منقضی شده
+    D-->>B: 410 Gone
+  else معتبر
+    D->>S: ls_record_click (تاریخ + میزبان ارجاع)
+    D-->>B: 302 Location مقصد
+  end

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>سند طراحی (SDD) — مستندات ShortLink</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .doc{display:grid;grid-template-columns:190px 1fr;gap:28px;margin-top:20px}
+    @media(max-width:760px){.doc{grid-template-columns:1fr}}
+    .side{font-size:14px}.side a{display:block;padding:3px 8px;text-decoration:none;color:var(--muted);border-right:2px solid transparent}
+    .side a.on{color:var(--text);border-right-color:var(--accent);font-weight:bold}
+    article h1{margin-top:0}article img{max-width:100%;border:1px solid var(--line);border-radius:4px;background:#fff}
+    article table{margin:10px 0}article blockquote{margin:10px 0;padding:2px 12px;border-right:3px solid var(--line);color:var(--muted)}
+  </style>
+</head>
+<body data-page="docs" data-root="../">
+<main class="wrap"><div class="doc">
+<nav class="side"><a href="index.html">فهرست</a><a href="srs.html">نیازمندی‌ها (SRS)</a><a href="design.html" class="on">طراحی (SDD)</a><a href="api.html">مرجع API</a><a href="developer-guide.html">راهنمای توسعه‌دهنده</a><a href="test-plan.html">طرح و گزارش تست</a><a href="tests.html">اجرای تست‌ها</a><a href="deployment.html">استقرار</a><a href="policies.html">سیاست‌ها</a><a href="user-guide.html">راهنمای کاربر</a><a href="explain.html">راهنمای ارائه</a></nav>
+<article id="doc">
+<h1>سند طراحی (SDD)</h1>
+<p><strong>سرویس:</strong> ShortLink  <strong>نسخه‌ی سند:</strong> 1.0 — مکمل <a href="srs.html">سند نیازمندی‌ها</a></p>
+<h2>۱. نمای کلی معماری</h2>
+<p>سرویس یک برنامه‌ی PHP روی Apache است. دو نقطه‌ی ورود دارد: <strong>API</strong> (<code>api/v1/index.php</code>) و <strong>ریدایرکت</strong> (<code>redirect.php</code>). هر دو از کتابخانه‌ی مشترک <code>api/lib</code> استفاده می‌کنند و داده را در فایل‌های JSON پوشه‌ی <code>data</code> نگه می‌دارند. رابط وب یک مشتری ثابت API است و از همان SDK عمومی استفاده می‌کند.</p>
+<p><img src="diagrams/architecture.png" alt="معماری"></p>
+<h3>اجزا و مسئولیت‌ها</h3>
+<table>
+<thead>
+<tr>
+<th>فایل</th>
+<th>مسئولیت</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>.htaccess</code> (ریشه)</td>
+<td>بازنویسی <code>/s/{code}</code> به <code>redirect.php</code></td>
+</tr>
+<tr>
+<td><code>api/v1/.htaccess</code></td>
+<td>هدایت همه‌ی مسیرهای API به <code>index.php</code> و عبور هدر Authorization</td>
+</tr>
+<tr>
+<td><code>api/v1/index.php</code></td>
+<td>تعریف مسیرها، «محافظ» (احراز هویت + سقف نرخ)، تبدیل ورودی/خروجی</td>
+</tr>
+<tr>
+<td><code>api/lib/http.php</code></td>
+<td><code>Request</code>، <code>Response</code>، <code>Router</code>، <code>ApiError</code> — هسته‌ی وب</td>
+</tr>
+<tr>
+<td><code>api/lib/auth.php</code></td>
+<td>ساخت کلید، ذخیره‌ی هش، احراز هویت</td>
+</tr>
+<tr>
+<td><code>api/lib/ratelimit.php</code></td>
+<td>محدودیت نرخ پنجره‌ی ثابت</td>
+</tr>
+<tr>
+<td><code>api/lib/links.php</code></td>
+<td>منطق دامنه: اعتبارسنجی، ساخت، فهرست، حذف، کلیک، آمار</td>
+</tr>
+<tr>
+<td><code>api/lib/storage.php</code></td>
+<td><code>JsonStore</code>: خواندن/نوشتن امن با قفل</td>
+</tr>
+<tr>
+<td><code>redirect.php</code></td>
+<td>ریدایرکت، ثبت کلیک، صفحه‌های 404/410</td>
+</tr>
+<tr>
+<td><code>assets/linkshort-sdk.js</code></td>
+<td>کتابخانه‌ی کلاینت (مشترک بین UI و توسعه‌دهندگان)</td>
+</tr>
+<tr>
+<td><code>api/v1/openapi.json</code></td>
+<td>قرارداد API؛ مرجع تعاملی از روی آن ساخته می‌شود</td>
+</tr>
+</tbody></table>
+<h3>لایه‌بندی</h3>
+<p>۱) <strong>نمایش/انتقال</strong> (<code>index.php</code>، <code>redirect.php</code>): فقط HTTP را به فراخوانی تابع و برعکس تبدیل می‌کنند. ۲) <strong>منطق</strong> (<code>links.php</code>، <code>auth.php</code>): قوانین کسب‌وکار، بدون وابستگی به HTTP — قابل‌تست مستقل. ۳) <strong>ذخیره‌سازی</strong> (<code>storage.php</code>): تنها جایی که فایل خوانده یا نوشته می‌شود. این جداسازی باعث می‌شود با عوض‌کردن <code>JsonStore</code> با پایگاه داده، لایه‌های بالا تغییر نکنند.</p>
+<h2>۲. چرخه‌ی یک درخواست API</h2>
+<p>۱) Apache مسیر را با <code>.htaccess</code> به <code>index.php</code> می‌دهد. ۲) <code>Request::capture()</code> روش، مسیر، query و بدنه را می‌خواند. ۳) <code>Router</code> مسیر را با الگوها (مثل <code>/links/{code}</code>) تطبیق می‌دهد. ۴) برای مسیرهای محافظت‌شده، <code>protect()</code> کلید را بررسی می‌کند (401) و سقف نرخ را اعمال می‌کند (429). ۵) پردازنده ورودی را اعتبارسنجی می‌کند (422)، تابع منطق را صدا می‌زند و ۶) <code>Response</code> پاسخ JSON را با کد وضعیت مناسب می‌فرستد. هر <code>ApiError</code> در <code>Router::run</code> به قالب یکسان خطا تبدیل می‌شود.</p>
+<p><img src="diagrams/seq-create.png" alt="ساخت لینک"></p>
+<h2>۳. ریدایرکت</h2>
+<p><img src="diagrams/seq-redirect.png" alt="ریدایرکت"></p>
+<p>از <strong>302</strong> (موقت) استفاده شده، نه 301؛ چون 301 را مرورگرها کش می‌کنند و بعد از آن کلیک‌ها به سرور نمی‌رسد و آمار ناقص می‌شود. فقط درخواست GET کلیک حساب می‌شود.</p>
+<h2>۴. مدل داده</h2>
+<p><img src="diagrams/data-model.png" alt="مدل داده"></p>
+<ul>
+<li><code>data/keys.json</code>: کلیدها با «هش کلید» به‌عنوان شناسه‌ی جستجو.</li>
+<li><code>data/links.json</code>: لینک‌ها با <code>code</code> به‌عنوان کلید؛ آمار (<code>daily</code>, <code>referrers</code>) داخل خود رکورد و به‌صورت <strong>تجمیعی</strong> نگه‌داری می‌شود (نه یک رکورد برای هر کلیک)، تا فایل کوچک بماند.</li>
+<li><code>data/rate/*.json</code>: شمارنده‌ی پنجره‌ی جاری هر کلید و هر IP.</li>
+</ul>
+<h3>چرخه‌ی عمر لینک</h3>
+<p><img src="diagrams/lifecycle.png" alt="چرخه‌ی عمر"></p>
+<h2>۵. طراحی امنیتی</h2>
+<table>
+<thead>
+<tr>
+<th>تهدید</th>
+<th>اقدام</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>لو رفتن فایل داده و کلیدها</td>
+<td>فقط هش SHA-256 کلید ذخیره می‌شود؛ متن کلید فقط یک‌بار به مشتری نشان داده می‌شود</td>
+</tr>
+<tr>
+<td>دسترسی به لینک دیگران</td>
+<td>همه‌ی عملیات با <code>owner</code> فیلتر می‌شود؛ لینک دیگران 404 می‌دهد تا وجودش فاش نشود</td>
+</tr>
+<tr>
+<td>سوءاستفاده‌ی انبوه</td>
+<td>سقف ۶۰ درخواست در دقیقه برای هر کلید؛ سقف ۱۰ کلید در ساعت برای هر IP؛ سقف ۵۰۰ لینک برای هر کلید</td>
+</tr>
+<tr>
+<td>نشانی مخرب (<code>javascript:</code>)</td>
+<td>فقط <code>http/https</code>؛ رد نشانی دارای فاصله، نویسه‌ی کنترلی و نام‌کاربری/رمز</td>
+</tr>
+<tr>
+<td>حلقه‌ی ریدایرکت</td>
+<td>نشانی همین سرویس به‌عنوان مقصد رد می‌شود</td>
+</tr>
+<tr>
+<td>تزریق هدر (CRLF)</td>
+<td>نویسه‌های کنترلی در نشانی ممنوع است، پس <code>Location</code> امن است</td>
+</tr>
+<tr>
+<td>حریم خصوصی</td>
+<td>IP و User-Agent بازدیدکننده ذخیره نمی‌شود</td>
+</tr>
+<tr>
+<td>دسترسی مستقیم به فایل‌های داده</td>
+<td><code>.htaccess</code> در <code>data</code> و <code>api/lib</code> همه‌چیز را می‌بندد</td>
+</tr>
+<tr>
+<td>رقابت هم‌زمان (Race Condition)</td>
+<td><code>JsonStore::update</code> با <code>flock(LOCK_EX)</code></td>
+</tr>
+</tbody></table>
+<h2>۶. قالب خطا</h2>
+<p>همه‌ی خطاها: <code>{&quot;error&quot;: {&quot;status&quot;: 422, &quot;code&quot;: &quot;validation_error&quot;, &quot;message&quot;: &quot;…&quot;, &quot;details&quot;: {&quot;url&quot;: &quot;…&quot;}}}</code>. <code>code</code> برای برنامه (تصمیم‌گیری)، <code>message</code> برای انسان و <code>details</code> برای پیام هر فیلد است.</p>
+<h2>۷. تصمیم‌های طراحی و جایگزین‌ها</h2>
+<table>
+<thead>
+<tr>
+<th>تصمیم</th>
+<th>دلیل</th>
+<th>جایگزین و چرا نه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ذخیره‌سازی JSON با قفل</td>
+<td>هاست اشتراکی؛ بدون وابستگی؛ ساده برای توضیح</td>
+<td>SQLite/MySQL مناسب‌تر برای حجم بالا؛ در «کارهای آینده»</td>
+</tr>
+<tr>
+<td>ذخیره‌ی هش کلید</td>
+<td>مثل رمز عبور، نشت داده کلید را لو نمی‌دهد</td>
+<td>ذخیره‌ی متن کلید: ساده‌تر ولی ناامن</td>
+</tr>
+<tr>
+<td>سقف نرخ پنجره‌ی ثابت</td>
+<td>پیاده‌سازی ساده و قابل‌توضیح</td>
+<td>Token Bucket دقیق‌تر است؛ در مرز پنجره ممکن است دو برابر سقف عبور کند</td>
+</tr>
+<tr>
+<td>302 به‌جای 301</td>
+<td>حفظ شمارش کلیک</td>
+<td>301 برای SEO بهتر ولی آمار را خراب می‌کند</td>
+</tr>
+<tr>
+<td>آمار تجمیعی</td>
+<td>فایل کوچک و پاسخ سریع</td>
+<td>ثبت تک‌تک کلیک‌ها: جزئیات بیشتر ولی حجم زیاد و حساسیت حریم خصوصی</td>
+</tr>
+<tr>
+<td>UI با همان SDK</td>
+<td>هر مشکل API زودتر دیده می‌شود (Dogfooding)</td>
+<td>صدا زدن مستقیم fetch: تکرار کد</td>
+</tr>
+<tr>
+<td><code>404</code> به‌جای <code>403</code> برای لینک دیگران</td>
+<td>وجود لینک فاش نمی‌شود</td>
+<td>403: وجود منبع را لو می‌دهد</td>
+</tr>
+<tr>
+<td>نسخه در مسیر <code>/v1</code></td>
+<td>ساده و قابل‌مشاهده؛ تغییر ناسازگار = <code>/v2</code></td>
+<td>نسخه در هدر: پنهان‌تر</td>
+</tr>
+</tbody></table>
+<h2>۸. محدودیت‌ها و کارهای آینده</h2>
+<ul>
+<li>فایل JSON با چند ده‌هزار لینک کند می‌شود ← مهاجرت به SQLite/MySQL (فقط <code>storage.php</code> و <code>links.php</code> تغییر می‌کند).</li>
+<li>سقف نرخ بین چند سرور مشترک نیست ← Redis.</li>
+<li>افزودن QR Code، ویرایش مقصد، Webhook برای رویدادها، دامنه‌ی اختصاصی.</li>
+</ul>
+
+</article></div></main>
+<script src="../assets/linkshort-sdk.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+  // نشانی واقعی سایت را جایگزین {BASE} در نمونه‌کدها می‌کنیم
+  (function () {
+    var base = new URL('../', location.href).href.replace(/\/$/, '');
+    var a = document.getElementById('doc');
+    a.innerHTML = a.innerHTML.split('{BASE}').join(base);
+  })();
+</script>
+</body></html>

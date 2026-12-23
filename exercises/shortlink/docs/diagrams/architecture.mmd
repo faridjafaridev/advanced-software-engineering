@@ -1,0 +1,29 @@
+flowchart LR
+  subgraph Clients["مشتریان API"]
+    UI["رابط وب سایت\n(HTML + SDK)"]
+    EXT["برنامه‌های دیگر\n(curl / PHP / Python / JS)"]
+  end
+  subgraph Server["سرور (Apache + PHP)"]
+    RW["قانون‌های .htaccess"]
+    API["api/v1/index.php\nمسیریاب + محافظ"]
+    RED["redirect.php\n/s/code"]
+    subgraph LIB["api/lib"]
+      AUTH["auth.php\nکلید API"]
+      RATE["ratelimit.php\nسقف نرخ"]
+      LINKS["links.php\nمنطق لینک"]
+      STORE["storage.php\nJsonStore"]
+    end
+  end
+  DATA[("data/*.json\nkeys · links · rate")]
+  UI --> RW
+  EXT --> RW
+  RW --> API
+  RW --> RED
+  API --> AUTH
+  API --> RATE
+  API --> LINKS
+  RED --> LINKS
+  AUTH --> STORE
+  RATE --> STORE
+  LINKS --> STORE
+  STORE --> DATA

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تست‌های API — ShortLink</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="tests" data-root="../">
+<main class="wrap">
+  <h1>تست‌های قرارداد API</h1>
+  <p class="lead">این تست‌ها API زنده‌ی همین سایت را مثل یک مشتری واقعی صدا می‌زنند و بررسی می‌کنند رفتار آن با مستندات یکی است (۲۷ تست). شرح هر تست در <a href="test-plan.html">سند طرح تست</a> است.</p>
+  <p class="muted">هر اجرا ۲ کلید API می‌سازد و لینک‌های آزمایشی را در پایان پاک می‌کند.</p>
+  <p><button class="primary" id="run">اجرای تست‌ها</button> <button id="dl" hidden>دانلود گزارش</button></p>
+  <h2 id="sum" hidden></h2>
+  <table><thead><tr><th>شناسه</th><th>تست</th><th>نتیجه</th><th>زمان</th></tr></thead><tbody id="rows"></tbody></table>
+</main>
+<script src="../assets/linkshort-sdk.js"></script>
+<script src="../assets/common.js"></script>
+<script src="../tests/contract.js"></script>
+<script>
+  // اجرای تست‌ها و نمایش زنده‌ی نتیجه‌ی هر تست
+  const { el } = window.LS;
+  let report = '';
+  document.getElementById('run').addEventListener('click', async () => {
+    const rows = document.getElementById('rows');
+    rows.replaceChildren(); document.getElementById('run').disabled = true; document.getElementById('sum').hidden = true;
+    const results = await LinkShortContractTests.runContractTests(window.LS.baseUrl(), window.LinkShortSDK, (r) => {
+      rows.appendChild(el('tr', null, el('td', null, r.id), el('td', null, r.title, r.pass ? null : el('div', { class: 'err' }, r.error)),
+        el('td', { style: 'color:var(' + (r.pass ? '--ok' : '--bad') + ')' }, r.pass ? '✔ قبول' : '✘ رد'), el('td', { class: 'num' }, r.ms + ' ms')));
+    });
+    const ok = results.filter((r) => r.pass).length;
+    const sum = document.getElementById('sum');
+    sum.hidden = false; sum.textContent = ok + ' از ' + results.length + ' تست قبول شد';
+    report = 'ShortLink API contract tests — ' + new Date().toISOString() + '\n' + window.LS.baseUrl() + '\n\n' +
+      results.map((r) => (r.pass ? 'PASS ' : 'FAIL ') + r.id + ' ' + r.title + (r.pass ? '' : ' -> ' + r.error)).join('\n') + '\n\n' + ok + '/' + results.length + ' passed\n';
+    document.getElementById('dl').hidden = false; document.getElementById('run').disabled = false;
+  });
+  document.getElementById('dl').addEventListener('click', () => {
+    const a = el('a', { href: URL.createObjectURL(new Blob([report], { type: 'text/plain;charset=utf-8' })), download: 'test-report.txt' });
+    a.click(); URL.revokeObjectURL(a.href);
+  });
+</script>
+</body></html>
