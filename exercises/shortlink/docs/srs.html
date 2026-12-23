@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>سند نیازمندی‌ها (SRS) — مستندات ShortLink</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .doc{display:grid;grid-template-columns:190px 1fr;gap:28px;margin-top:20px}
+    @media(max-width:760px){.doc{grid-template-columns:1fr}}
+    .side{font-size:14px}.side a{display:block;padding:3px 8px;text-decoration:none;color:var(--muted);border-right:2px solid transparent}
+    .side a.on{color:var(--text);border-right-color:var(--accent);font-weight:bold}
+    article h1{margin-top:0}article img{max-width:100%;border:1px solid var(--line);border-radius:4px;background:#fff}
+    article table{margin:10px 0}article blockquote{margin:10px 0;padding:2px 12px;border-right:3px solid var(--line);color:var(--muted)}
+  </style>
+</head>
+<body data-page="docs" data-root="../">
+<main class="wrap"><div class="doc">
+<nav class="side"><a href="index.html">فهرست</a><a href="srs.html" class="on">نیازمندی‌ها (SRS)</a><a href="design.html">طراحی (SDD)</a><a href="api.html">مرجع API</a><a href="developer-guide.html">راهنمای توسعه‌دهنده</a><a href="test-plan.html">طرح و گزارش تست</a><a href="tests.html">اجرای تست‌ها</a><a href="deployment.html">استقرار</a><a href="policies.html">سیاست‌ها</a><a href="user-guide.html">راهنمای کاربر</a><a href="explain.html">راهنمای ارائه</a></nav>
+<article id="doc">
+<h1>سند نیازمندی‌ها (SRS)</h1>
+<p><strong>سرویس:</strong> ShortLink — کوتاه‌کننده‌ی نشانی با API عمومی  <strong>نسخه‌ی سند:</strong> 1.0</p>
+<h2>۱. مقدمه</h2>
+<h3>۱.۱ هدف</h3>
+<p>این سند مشخص می‌کند سرویس ShortLink «چه کاری» باید انجام دهد (نه «چگونه»). مرجع ارزیابی و تست نهایی سرویس است.</p>
+<h3>۱.۲ دامنه</h3>
+<p>ShortLink یک نشانی بلند را به یک لینک کوتاه (مثل <code>https://دامنه/s/k7Fa9x</code>) تبدیل می‌کند، کاربر را با ریدایرکت به نشانی اصلی می‌برد و آمار کلیک را نگه می‌دارد. همه‌ی قابلیت‌ها از طریق یک <strong>API REST</strong> در اختیار برنامه‌های دیگر هم قرار دارد؛ رابط وب خودش یکی از مشتریان همین API است.</p>
+<p><strong>خارج از دامنه (در این نسخه):</strong> ویرایش نشانی مقصد، دامنه‌ی اختصاصی، QR Code، حساب کاربری با رمز عبور، پرداخت.</p>
+<h3>۱.۳ تعاریف</h3>
+<table>
+<thead>
+<tr>
+<th>واژه</th>
+<th>معنی</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>لینک کوتاه</td>
+<td>نشانی به شکل <code>/s/{code}</code> که به مقصد ریدایرکت می‌شود</td>
+</tr>
+<tr>
+<td>code</td>
+<td>شناسه‌ی یکتای لینک؛ تصادفی ۶ نویسه‌ای یا alias دلخواه</td>
+</tr>
+<tr>
+<td>alias</td>
+<td>code که کاربر خودش انتخاب می‌کند (۳ تا ۳۰ نویسه)</td>
+</tr>
+<tr>
+<td>کلید API</td>
+<td>رشته‌ی محرمانه‌ی <code>sk_…</code> که هویت مشتری را مشخص می‌کند</td>
+</tr>
+<tr>
+<td>مالک</td>
+<td>کلیدی که لینک را ساخته است؛ فقط او می‌تواند آن را ببیند و حذف کند</td>
+</tr>
+<tr>
+<td>سقف نرخ</td>
+<td>حداکثر تعداد درخواست مجاز در هر دقیقه برای هر کلید</td>
+</tr>
+</tbody></table>
+<h2>۲. توصیف کلی</h2>
+<h3>۲.۱ کاربران</h3>
+<table>
+<thead>
+<tr>
+<th>کاربر</th>
+<th>هدف</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>کاربر نهایی وب</td>
+<td>کوتاه‌کردن چند لینک و دیدن آمار، بدون دانش فنی</td>
+</tr>
+<tr>
+<td>توسعه‌دهنده‌ی خارجی</td>
+<td>یکپارچه‌سازی کوتاه‌کننده در برنامه‌ی خود با API</td>
+</tr>
+<tr>
+<td>بازدیدکننده‌ی لینک</td>
+<td>فقط روی لینک کوتاه کلیک می‌کند و به مقصد می‌رود</td>
+</tr>
+</tbody></table>
+<h3>۲.۲ محدودیت‌ها</h3>
+<ul>
+<li>اجرا روی <strong>هاست اشتراکی cPanel</strong> با PHP (بدون دسترسی root، بدون نصب نرم‌افزار اضافه).</li>
+<li>ذخیره‌سازی داده در فایل JSON (بدون پایگاه داده‌ی جدا).</li>
+<li>فقط پروتکل‌های <code>http</code> و <code>https</code> برای نشانی مقصد.</li>
+</ul>
+<h3>۲.۳ مفروضات</h3>
+<ul>
+<li>هاست از <code>mod_rewrite</code> و <code>.htaccess</code> پشتیبانی می‌کند.</li>
+<li>مشتریان API از HTTPS استفاده می‌کنند (کلید در هدر ارسال می‌شود).</li>
+</ul>
+<h2>۳. الزامات عملکردی</h2>
+<table>
+<thead>
+<tr>
+<th>شناسه</th>
+<th>الزام</th>
+<th>اولویت</th>
+<th>مسیر</th>
+<th>تست</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FR-01</td>
+<td>سرویس باید به هر مشتری یک کلید API بدهد؛ کلید فقط یک‌بار نمایش داده شود</td>
+<td>بالا</td>
+<td><code>POST /keys</code></td>
+<td>T04–T06</td>
+</tr>
+<tr>
+<td>FR-02</td>
+<td>همه‌ی مسیرهای مدیریتی باید کلید معتبر بخواهند (<code>Authorization: Bearer</code> یا <code>X-API-Key</code>)</td>
+<td>بالا</td>
+<td>همه‌ی مسیرهای محافظت‌شده</td>
+<td>T07, T08</td>
+</tr>
+<tr>
+<td>FR-03</td>
+<td>ساخت لینک کوتاه با code تصادفی ۶ نویسه‌ای و پاسخ 201 با هدر Location</td>
+<td>بالا</td>
+<td><code>POST /links</code></td>
+<td>T11</td>
+</tr>
+<tr>
+<td>FR-04</td>
+<td>امکان انتخاب alias یکتا؛ alias تکراری با 409 رد شود؛ alias رزروشده و نامعتبر رد شود</td>
+<td>متوسط</td>
+<td><code>POST /links</code></td>
+<td>T12, T13, T15</td>
+</tr>
+<tr>
+<td>FR-05</td>
+<td>نشانی مقصد اعتبارسنجی شود (پروتکل، طول، نبودن فاصله/نام‌کاربری، نبودن نشانی خود سرویس)</td>
+<td>بالا</td>
+<td><code>POST /links</code></td>
+<td>T14</td>
+</tr>
+<tr>
+<td>FR-06</td>
+<td>امکان انقضا (۱ تا ۳۶۵ روز)؛ لینک منقضی باید 410 بدهد</td>
+<td>متوسط</td>
+<td><code>POST /links</code></td>
+<td>T12, T16</td>
+</tr>
+<tr>
+<td>FR-07</td>
+<td>باز کردن لینک کوتاه باید با 302 به مقصد ریدایرکت کند؛ لینک ناموجود 404</td>
+<td>بالا</td>
+<td><code>GET /s/{code}</code></td>
+<td>T22, T26</td>
+</tr>
+<tr>
+<td>FR-08</td>
+<td>هر کلیک ثبت شود: جمع، سری روزانه‌ی ۳۰ روز و ارجاع‌دهنده‌ها</td>
+<td>متوسط</td>
+<td><code>GET /links/{code}/stats</code></td>
+<td>T23</td>
+</tr>
+<tr>
+<td>FR-09</td>
+<td>فهرست لینک‌های مشتری با صفحه‌بندی (<code>limit</code>, <code>offset</code>) و جدیدترین اول</td>
+<td>متوسط</td>
+<td><code>GET /links</code></td>
+<td>T19–T21</td>
+</tr>
+<tr>
+<td>FR-10</td>
+<td>دریافت جزئیات و حذف لینک؛ حذف با 204</td>
+<td>متوسط</td>
+<td><code>GET/DELETE /links/{code}</code></td>
+<td>T18, T25</td>
+</tr>
+<tr>
+<td>FR-11</td>
+<td>هر مشتری فقط لینک‌های خودش را ببیند؛ لینک دیگران «وجود ندارد» (404) باشد</td>
+<td>بالا</td>
+<td><code>/links/*</code></td>
+<td>T24</td>
+</tr>
+<tr>
+<td>FR-12</td>
+<td>سقف ۶۰ درخواست در دقیقه برای هر کلید؛ هدرهای <code>X-RateLimit-*</code> و در تخطی 429</td>
+<td>بالا</td>
+<td>همه</td>
+<td>T10</td>
+</tr>
+<tr>
+<td>FR-13</td>
+<td>همه‌ی خطاها با قالب یکسان <code>{error:{status,code,message,details}}</code></td>
+<td>بالا</td>
+<td>همه</td>
+<td>T03, T17, T27</td>
+</tr>
+<tr>
+<td>FR-14</td>
+<td>قرارداد OpenAPI و مرجع تعاملی برای API وجود داشته باشد</td>
+<td>متوسط</td>
+<td><code>GET /openapi.json</code></td>
+<td>T02</td>
+</tr>
+<tr>
+<td>FR-15</td>
+<td>رابط وب برای ساخت، فهرست، حذف، آمار و خروجی CSV</td>
+<td>متوسط</td>
+<td>—</td>
+<td>چک‌لیست دستی</td>
+</tr>
+<tr>
+<td>FR-16</td>
+<td>کتابخانه‌ی کلاینت جاوااسکریپت برای توسعه‌دهندگان</td>
+<td>پایین</td>
+<td>—</td>
+<td>استفاده در رابط وب</td>
+</tr>
+</tbody></table>
+<h2>۴. الزامات غیرعملکردی</h2>
+<table>
+<thead>
+<tr>
+<th>شناسه</th>
+<th>دسته</th>
+<th>الزام</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>NFR-01</td>
+<td>امنیت</td>
+<td>کلید API به‌صورت هش SHA-256 ذخیره شود، نه متن اصلی</td>
+</tr>
+<tr>
+<td>NFR-02</td>
+<td>امنیت</td>
+<td>همه‌ی ورودی‌ها در سرور اعتبارسنجی شوند؛ پروتکل‌های خطرناک (<code>javascript:</code> و …) رد شوند</td>
+</tr>
+<tr>
+<td>NFR-03</td>
+<td>امنیت</td>
+<td>پوشه‌های <code>data</code> و <code>api/lib</code> از بیرون قابل دسترسی نباشند</td>
+</tr>
+<tr>
+<td>NFR-04</td>
+<td>حریم خصوصی</td>
+<td>IP و User-Agent بازدیدکننده ذخیره نشود؛ فقط تاریخ و میزبان ارجاع‌دهنده</td>
+</tr>
+<tr>
+<td>NFR-05</td>
+<td>کارایی</td>
+<td>هدف طراحی: پاسخ هر درخواست API در شرایط عادی کمتر از ۵۰۰ میلی‌ثانیه</td>
+</tr>
+<tr>
+<td>NFR-06</td>
+<td>ظرفیت</td>
+<td>تا ۵۰۰ لینک برای هر کلید؛ ذخیره‌سازی JSON برای چند هزار لینک مناسب است</td>
+</tr>
+<tr>
+<td>NFR-07</td>
+<td>هم‌زمانی</td>
+<td>نوشتن هم‌زمان نباید داده را خراب کند (قفل فایل)</td>
+</tr>
+<tr>
+<td>NFR-08</td>
+<td>قابلیت استفاده</td>
+<td>پیام‌های خطا فارسی و قابل‌فهم؛ فیلد خطادار مشخص شود</td>
+</tr>
+<tr>
+<td>NFR-09</td>
+<td>نگهداری</td>
+<td>منطق کسب‌وکار جدا از لایه‌ی وب؛ کد کامنت‌گذاری‌شده</td>
+</tr>
+<tr>
+<td>NFR-10</td>
+<td>سازگاری</td>
+<td>PHP نسخه‌ی 7.2 به بالا؛ مرورگرهای امروزی</td>
+</tr>
+<tr>
+<td>NFR-11</td>
+<td>تکامل</td>
+<td>نسخه‌بندی در مسیر (<code>/api/v1</code>) تا تغییر ناسازگار مشتریان را خراب نکند</td>
+</tr>
+<tr>
+<td>NFR-12</td>
+<td>قابلیت همکاری</td>
+<td>CORS فعال تا مرورگرِ سایت‌های دیگر هم بتواند API را صدا بزند</td>
+</tr>
+</tbody></table>
+<h2>۵. موارد کاربرد</h2>
+<h3>UC-01 کوتاه‌کردن یک نشانی (کاربر وب)</h3>
+<ol>
+<li>کاربر صفحه‌ی اصلی را باز می‌کند؛ اگر مرورگرش کلید ندارد، به‌صورت خودکار یک کلید گرفته می‌شود.</li>
+<li>نشانی را (و در صورت تمایل alias و مدت اعتبار) وارد می‌کند.</li>
+<li>سیستم اعتبارسنجی می‌کند و لینک را می‌سازد؛ لینک کوتاه نمایش داده می‌شود.</li>
+<li><strong>جریان جایگزین:</strong> نشانی نامعتبر ← پیام خطا زیر همان فیلد؛ alias تکراری ← پیام «قبلاً استفاده شده».</li>
+</ol>
+<h3>UC-02 یکپارچه‌سازی در برنامه‌ی خارجی (توسعه‌دهنده)</h3>
+<ol>
+<li>در صفحه‌ی توسعه‌دهندگان نام برنامه را می‌دهد و کلید می‌گیرد.</li>
+<li>مطابق راهنمای توسعه‌دهنده، <code>POST /links</code> را با کلید صدا می‌زند.</li>
+<li><code>short_url</code> را در برنامه‌ی خود استفاده می‌کند و بعداً <code>GET /links/{code}/stats</code> را می‌خواند.</li>
+<li><strong>جریان جایگزین:</strong> 429 ← مطابق <code>Retry-After</code> صبر و تکرار.</li>
+</ol>
+<h3>UC-03 باز کردن لینک کوتاه (بازدیدکننده)</h3>
+<p>بازدیدکننده <code>GET /s/{code}</code> را باز می‌کند؛ سیستم کلیک را ثبت و با 302 او را به مقصد می‌فرستد. لینک منقضی ← صفحه‌ی 410؛ ناموجود ← 404.</p>
+<h2>۶. ماتریس ردیابی</h2>
+<p>هر الزام عملکردی در جدول بخش ۳ به یک یا چند تست قرارداد وصل شده است (ستون «تست»). شرح تست‌ها در <a href="test-plan.html">طرح و گزارش تست</a> است.</p>
+
+</article></div></main>
+<script src="../assets/linkshort-sdk.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+  // نشانی واقعی سایت را جایگزین {BASE} در نمونه‌کدها می‌کنیم
+  (function () {
+    var base = new URL('../', location.href).href.replace(/\/$/, '');
+    var a = document.getElementById('doc');
+    a.innerHTML = a.innerHTML.split('{BASE}').join(base);
+  })();
+</script>
+</body></html>

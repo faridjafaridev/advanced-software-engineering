@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShortLink — کوتاه‌کننده‌ی نشانی</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="home">
+<main class="wrap">
+  <h1>کوتاه‌کردن نشانی</h1>
+  <p class="lead">یک نشانی بلند را به لینک کوتاه تبدیل کنید و تعداد کلیک‌ها را ببینید.</p>
+
+  <form id="form" novalidate>
+    <label for="url">نشانی مقصد</label>
+    <input id="url" class="ltr" type="url" placeholder="https://example.com/a/long/page" autocomplete="off">
+    <div class="err" id="err-url"></div>
+
+    <details style="margin-top:10px">
+      <summary>گزینه‌های بیشتر</summary>
+      <div class="row">
+        <div><label for="alias">نام دلخواه (اختیاری)</label>
+          <input id="alias" class="ltr" placeholder="my-page" autocomplete="off"><div class="err" id="err-alias"></div></div>
+        <div><label for="ttl">مدت اعتبار</label>
+          <select id="ttl"><option value="">بدون انقضا</option><option value="1">۱ روز</option><option value="7">۷ روز</option><option value="30">۳۰ روز</option><option value="365">۱ سال</option></select>
+          <div class="err" id="err-expires_in_days"></div></div>
+      </div>
+    </details>
+
+    <p><button class="primary" id="submit" type="submit">کوتاه کن</button></p>
+  </form>
+  <div id="notice"></div>
+  <div id="result"></div>
+
+  <h2>لینک‌های من</h2>
+  <p class="muted" id="keyNote"></p>
+  <div class="scroll"><table>
+    <thead><tr><th>لینک کوتاه</th><th>مقصد</th><th>کلیک</th><th>ایجاد</th><th>انقضا</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <p id="empty" class="muted" hidden>هنوز لینکی نساخته‌اید.</p>
+  <p><button id="more" hidden>نمایش بیشتر</button> <button id="csv" class="small" hidden>خروجی CSV</button></p>
+</main>
+<script src="assets/linkshort-sdk.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/home.js"></script>
+</body></html>

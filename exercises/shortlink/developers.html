@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>توسعه‌دهندگان — ShortLink</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="dev">
+<main class="wrap">
+  <h1>استفاده از API در برنامه‌ی خودتان</h1>
+  <p class="lead">هر برنامه‌ای می‌تواند با یک کلید API لینک بسازد و آمار بگیرد. مستندات کامل در بخش <a href="docs/api.html">مرجع API</a> است.</p>
+
+  <h2>۱) کلید API</h2>
+  <div id="current"></div>
+  <form id="keyForm" novalidate>
+    <div class="row">
+      <div><label for="name">نام برنامه یا پروژه</label><input id="name" placeholder="مثلاً: ربات تلگرام من"><div class="err" id="err-name"></div></div>
+      <div><label for="email">ایمیل (اختیاری)</label><input id="email" class="ltr" type="email"><div class="err" id="err-email"></div></div>
+    </div>
+    <p><button class="primary" id="makeKey" type="submit">دریافت کلید جدید</button></p>
+  </form>
+  <div id="keyResult"></div>
+
+  <h2>۲) نخستین درخواست</h2>
+  <div class="tabs" id="tabs"></div>
+  <pre id="snippet"></pre>
+  <p class="muted">سقف: <span id="limit">۶۰</span> درخواست در دقیقه برای هر کلید. در صورت عبور از سقف، پاسخ 429 و هدر <code>Retry-After</code> برمی‌گردد.</p>
+
+  <h2>۳) کتابخانه‌ی جاوااسکریپت</h2>
+  <p>فایل <a href="assets/linkshort-sdk.js"><code>linkshort-sdk.js</code></a> بدون وابستگی است و در مرورگر و Node.js 18 به بالا کار می‌کند؛ خود همین سایت هم از آن استفاده می‌کند.</p>
+</main>
+<script src="assets/linkshort-sdk.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/developers.js"></script>
+</body></html>

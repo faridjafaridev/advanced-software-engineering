@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مستندات سرویس ShortLink — مستندات ShortLink</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .doc{display:grid;grid-template-columns:190px 1fr;gap:28px;margin-top:20px}
+    @media(max-width:760px){.doc{grid-template-columns:1fr}}
+    .side{font-size:14px}.side a{display:block;padding:3px 8px;text-decoration:none;color:var(--muted);border-right:2px solid transparent}
+    .side a.on{color:var(--text);border-right-color:var(--accent);font-weight:bold}
+    article h1{margin-top:0}article img{max-width:100%;border:1px solid var(--line);border-radius:4px;background:#fff}
+    article table{margin:10px 0}article blockquote{margin:10px 0;padding:2px 12px;border-right:3px solid var(--line);color:var(--muted)}
+  </style>
+</head>
+<body data-page="docs" data-root="../">
+<main class="wrap"><div class="doc">
+<nav class="side"><a href="index.html" class="on">فهرست</a><a href="srs.html">نیازمندی‌ها (SRS)</a><a href="design.html">طراحی (SDD)</a><a href="api.html">مرجع API</a><a href="developer-guide.html">راهنمای توسعه‌دهنده</a><a href="test-plan.html">طرح و گزارش تست</a><a href="tests.html">اجرای تست‌ها</a><a href="deployment.html">استقرار</a><a href="policies.html">سیاست‌ها</a><a href="user-guide.html">راهنمای کاربر</a><a href="explain.html">راهنمای ارائه</a></nav>
+<article id="doc">
+<h1>مستندات سرویس ShortLink</h1>
+<p><strong>ShortLink</strong> یک سرویس وب (Web Service) برای کوتاه‌کردن نشانی‌های اینترنتی است که علاوه بر رابط وب، یک <strong>API عمومی</strong> هم برای استفاده‌ی برنامه‌های دیگر ارائه می‌دهد.
+این مجموعه، مستندات کامل چرخه‌ی ساخت سرویس را در بر می‌گیرد: از نیازمندی‌ها تا طراحی، مرجع API، راهنمای مصرف‌کننده، تست و استقرار.</p>
+<table>
+<thead>
+<tr>
+<th>سند</th>
+<th>مخاطب</th>
+<th>شرح</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="srs.html">سند نیازمندی‌ها (SRS)</a></td>
+<td>مدیر پروژه، استاد، تحلیلگر</td>
+<td>هدف، دامنه، الزامات عملکردی و غیرعملکردی، موارد کاربرد</td>
+</tr>
+<tr>
+<td><a href="design.html">سند طراحی (SDD)</a></td>
+<td>توسعه‌دهنده‌ی سرویس</td>
+<td>معماری، اجزا، مدل داده، نمودارهای توالی، تصمیم‌های طراحی</td>
+</tr>
+<tr>
+<td><a href="api.html">مرجع API</a></td>
+<td>توسعه‌دهنده‌ی مصرف‌کننده</td>
+<td>همه‌ی مسیرها با امکان «امتحان کن» (از روی OpenAPI)</td>
+</tr>
+<tr>
+<td><a href="developer-guide.html">راهنمای توسعه‌دهنده</a></td>
+<td>توسعه‌دهنده‌ی مصرف‌کننده</td>
+<td>شروع سریع، احراز هویت، خطاها، سقف نرخ، نمونه‌کد</td>
+</tr>
+<tr>
+<td><a href="test-plan.html">طرح و گزارش تست</a></td>
+<td>تست‌کننده، استاد</td>
+<td>راهبرد تست، ۲۷ مورد تست قرارداد، تست واحد، ماتریس ردیابی</td>
+</tr>
+<tr>
+<td><a href="deployment.html">راهنمای استقرار</a></td>
+<td>مدیر سیستم</td>
+<td>نصب روی هاست اشتراکی، عیب‌یابی، پشتیبان‌گیری</td>
+</tr>
+<tr>
+<td><a href="policies.html">سیاست‌ها</a></td>
+<td>همه</td>
+<td>استفاده‌ی منصفانه، حریم خصوصی، نسخه‌بندی، سطح خدمت، تغییرات</td>
+</tr>
+<tr>
+<td><a href="user-guide.html">راهنمای کاربر</a></td>
+<td>کاربر نهایی</td>
+<td>کار با رابط وب</td>
+</tr>
+<tr>
+<td><a href="explain.html">راهنمای ارائه به استاد</a></td>
+<td>دانشجو</td>
+<td>ترتیب خواندن کد، نقاط کلیدی و پرسش‌های محتمل</td>
+</tr>
+</tbody></table>
+<h2>لینک‌های سریع</h2>
+<ul>
+<li><a href="tests.html">اجرای تست‌های API روی سرویس زنده</a></li>
+<li>قرارداد ماشین‌خوان: <a href="../api/v1/openapi.json">openapi.json</a></li>
+<li>کتابخانه‌ی جاوااسکریپت: <a href="../assets/linkshort-sdk.js">linkshort-sdk.js</a></li>
+</ul>
+<h2>مشخصات پروژه</h2>
+<ul>
+<li><strong>درس:</strong> مهندسی نرم‌افزار پیشرفته — <strong>دانشگاه آزاد اسلامی واحد ساری</strong></li>
+<li><strong>دانشجو:</strong> سید علی ابراهیمی — <strong>استاد:</strong> مجید ابوطالبی</li>
+<li><strong>نسخه‌ی سرویس:</strong> 1.0.0 (API نسخه‌ی v1)</li>
+</ul>
+
+</article></div></main>
+<script src="../assets/linkshort-sdk.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+  // نشانی واقعی سایت را جایگزین {BASE} در نمونه‌کدها می‌کنیم
+  (function () {
+    var base = new URL('../', location.href).href.replace(/\/$/, '');
+    var a = document.getElementById('doc');
+    a.innerHTML = a.innerHTML.split('{BASE}').join(base);
+  })();
+</script>
+</body></html>

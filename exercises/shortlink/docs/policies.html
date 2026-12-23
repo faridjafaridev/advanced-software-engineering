@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>سیاست‌ها و شرایط استفاده — مستندات ShortLink</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .doc{display:grid;grid-template-columns:190px 1fr;gap:28px;margin-top:20px}
+    @media(max-width:760px){.doc{grid-template-columns:1fr}}
+    .side{font-size:14px}.side a{display:block;padding:3px 8px;text-decoration:none;color:var(--muted);border-right:2px solid transparent}
+    .side a.on{color:var(--text);border-right-color:var(--accent);font-weight:bold}
+    article h1{margin-top:0}article img{max-width:100%;border:1px solid var(--line);border-radius:4px;background:#fff}
+    article table{margin:10px 0}article blockquote{margin:10px 0;padding:2px 12px;border-right:3px solid var(--line);color:var(--muted)}
+  </style>
+</head>
+<body data-page="docs" data-root="../">
+<main class="wrap"><div class="doc">
+<nav class="side"><a href="index.html">فهرست</a><a href="srs.html">نیازمندی‌ها (SRS)</a><a href="design.html">طراحی (SDD)</a><a href="api.html">مرجع API</a><a href="developer-guide.html">راهنمای توسعه‌دهنده</a><a href="test-plan.html">طرح و گزارش تست</a><a href="tests.html">اجرای تست‌ها</a><a href="deployment.html">استقرار</a><a href="policies.html" class="on">سیاست‌ها</a><a href="user-guide.html">راهنمای کاربر</a><a href="explain.html">راهنمای ارائه</a></nav>
+<article id="doc">
+<h1>سیاست‌ها و شرایط استفاده</h1>
+<h2>۱. استفاده‌ی منصفانه (Fair Use)</h2>
+<ul>
+<li>هر کلید API: ۶۰ درخواست در دقیقه و حداکثر ۵۰۰ لینک.</li>
+<li>هر IP: حداکثر ۱۰ کلید در ساعت.</li>
+<li>ساخت لینک برای محتوای غیرقانونی، فیشینگ، بدافزار یا هرزنامه ممنوع است. در صورت گزارش، لینک حذف و کلید مسدود می‌شود.</li>
+<li>نشانی‌هایی که خودِ سرویس را هدف می‌گیرند (ایجاد حلقه) پذیرفته نمی‌شوند.</li>
+</ul>
+<h2>۲. حریم خصوصی</h2>
+<table>
+<thead>
+<tr>
+<th>داده</th>
+<th>ذخیره می‌شود؟</th>
+<th>توضیح</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>نام و ایمیل مشتری API</td>
+<td>بله (ایمیل اختیاری)</td>
+<td>فقط برای شناسایی کلید</td>
+</tr>
+<tr>
+<td>متن کلید API</td>
+<td><strong>خیر</strong></td>
+<td>فقط هش SHA-256</td>
+</tr>
+<tr>
+<td>نشانی مقصد و alias</td>
+<td>بله</td>
+<td>تا حذف یا انقضا</td>
+</tr>
+<tr>
+<td>IP بازدیدکننده‌ی لینک</td>
+<td><strong>خیر</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td>User-Agent بازدیدکننده</td>
+<td><strong>خیر</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td>میزبان ارجاع‌دهنده (Referrer)</td>
+<td>بله</td>
+<td>فقط نام میزبان، به‌صورت تجمیعی</td>
+</tr>
+<tr>
+<td>IP سازنده‌ی کلید</td>
+<td>هش کوتاه</td>
+<td>فقط در نام فایل شمارنده‌ی سقف ساخت کلید؛ موقتی</td>
+</tr>
+</tbody></table>
+<p>حذف لینک، همه‌ی آمار آن را هم پاک می‌کند.</p>
+<h2>۳. نسخه‌بندی و خط‌مشی منسوخ‌سازی</h2>
+<ul>
+<li>نسخه‌ی API در مسیر است: <code>/api/v1</code>.</li>
+<li><strong>تغییر سازگار</strong> (افزودن فیلد/مسیر/پارامتر اختیاری) بدون تغییر نسخه منتشر می‌شود؛ مشتری باید فیلدهای ناشناخته را نادیده بگیرد.</li>
+<li><strong>تغییر ناسازگار</strong> (حذف/تغییر معنی فیلد، تغییر کد وضعیت) فقط در نسخه‌ی جدید (<code>/api/v2</code>) انجام می‌شود.</li>
+<li>نسخه‌ی قدیمی بعد از اعلام، حداقل <strong>۶ ماه</strong> پشتیبانی می‌شود.</li>
+</ul>
+<h2>۴. سطح خدمت (SLA)</h2>
+<p>سرویس «تلاش معقول» (Best Effort) است و تضمین دسترس‌پذیری ندارد؛ چون روی هاست اشتراکی اجرا می‌شود. وضعیت لحظه‌ای: <code>GET /api/v1/health</code>.</p>
+<h2>۵. تاریخچه‌ی تغییرات (Changelog)</h2>
+<table>
+<thead>
+<tr>
+<th>نسخه</th>
+<th>تاریخ</th>
+<th>تغییرات</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1.0.0</td>
+<td>آذر ۱۴۰۵</td>
+<td>نخستین انتشار: کلید API، ساخت/فهرست/حذف لینک، alias، انقضا، ریدایرکت، آمار ۳۰ روزه، سقف نرخ، OpenAPI، SDK جاوااسکریپت، رابط وب</td>
+</tr>
+</tbody></table>
+
+</article></div></main>
+<script src="../assets/linkshort-sdk.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+  // نشانی واقعی سایت را جایگزین {BASE} در نمونه‌کدها می‌کنیم
+  (function () {
+    var base = new URL('../', location.href).href.replace(/\/$/, '');
+    var a = document.getElementById('doc');
+    a.innerHTML = a.innerHTML.split('{BASE}').join(base);
+  })();
+</script>
+</body></html>

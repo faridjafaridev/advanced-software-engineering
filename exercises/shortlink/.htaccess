@@ -1,0 +1,9 @@
+# ---- تنظیمات آپاچی (cPanel) برای سرویس ShortLink ----
+DirectoryIndex index.html
+Options -Indexes
+AddDefaultCharset UTF-8
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # لینک کوتاه:  /s/abc123  ←  redirect.php?code=abc123
+  RewriteRule ^s/([A-Za-z0-9_-]{1,64})/?$ redirect.php?code=$1 [L,QSA]
+</IfModule>

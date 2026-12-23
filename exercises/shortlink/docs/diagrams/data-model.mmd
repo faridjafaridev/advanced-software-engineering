@@ -1,0 +1,22 @@
+erDiagram
+  KEY ||--o{ LINK : "مالک"
+  KEY {
+    string id "key_ + ۱۰ نویسه هش"
+    string hash "SHA-256 کلید (کلید ذخیره نمی‌شود)"
+    string name
+    string email "اختیاری"
+    string prefix "sk_xxxx"
+    datetime created_at
+  }
+  LINK {
+    int seq "شماره ترتیب"
+    string code "شناسه یکتا"
+    string url "مقصد"
+    string owner "id کلید"
+    datetime created_at
+    datetime expires_at "اختیاری"
+    int clicks
+    datetime last_click_at
+    map daily "تاریخ به تعداد"
+    map referrers "میزبان به تعداد"
+  }

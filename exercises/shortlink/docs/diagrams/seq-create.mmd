@@ -1,0 +1,15 @@
+sequenceDiagram
+  participant C as مشتری
+  participant R as Router + محافظ
+  participant A as auth / ratelimit
+  participant L as links.php
+  participant S as JsonStore
+  C->>R: POST /api/v1/links (کلید + JSON)
+  R->>A: بررسی کلید و سقف نرخ
+  A-->>R: کلید معتبر، سهمیه باقی است
+  R->>R: اعتبارسنجی url / alias / ttl
+  R->>L: ls_create(owner, url, alias, ttl)
+  L->>S: update() با قفل فایل
+  S-->>L: رکورد لینک ذخیره شد
+  L-->>R: لینک
+  R-->>C: 201 Created + Location + JSON

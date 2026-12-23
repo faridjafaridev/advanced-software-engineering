@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>راهنمای استقرار و نگهداری — مستندات ShortLink</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .doc{display:grid;grid-template-columns:190px 1fr;gap:28px;margin-top:20px}
+    @media(max-width:760px){.doc{grid-template-columns:1fr}}
+    .side{font-size:14px}.side a{display:block;padding:3px 8px;text-decoration:none;color:var(--muted);border-right:2px solid transparent}
+    .side a.on{color:var(--text);border-right-color:var(--accent);font-weight:bold}
+    article h1{margin-top:0}article img{max-width:100%;border:1px solid var(--line);border-radius:4px;background:#fff}
+    article table{margin:10px 0}article blockquote{margin:10px 0;padding:2px 12px;border-right:3px solid var(--line);color:var(--muted)}
+  </style>
+</head>
+<body data-page="docs" data-root="../">
+<main class="wrap"><div class="doc">
+<nav class="side"><a href="index.html">فهرست</a><a href="srs.html">نیازمندی‌ها (SRS)</a><a href="design.html">طراحی (SDD)</a><a href="api.html">مرجع API</a><a href="developer-guide.html">راهنمای توسعه‌دهنده</a><a href="test-plan.html">طرح و گزارش تست</a><a href="tests.html">اجرای تست‌ها</a><a href="deployment.html" class="on">استقرار</a><a href="policies.html">سیاست‌ها</a><a href="user-guide.html">راهنمای کاربر</a><a href="explain.html">راهنمای ارائه</a></nav>
+<article id="doc">
+<h1>راهنمای استقرار و نگهداری</h1>
+<h2>۱. پیش‌نیازها</h2>
+<ul>
+<li>هاست cPanel با PHP نسخه‌ی <strong>7.2 یا بالاتر</strong> (در cPanel ← MultiPHP Manager).</li>
+<li><code>mod_rewrite</code> فعال (در تقریباً همه‌ی هاست‌های cPanel فعال است).</li>
+<li>مجوز نوشتن در پوشه‌ی <code>data</code> (معمولاً پیش‌فرض است).</li>
+<li>گواهی SSL (در cPanel ← SSL/TLS Status ← Run AutoSSL).</li>
+</ul>
+<h2>۲. نصب</h2>
+<ol>
+<li>در cPanel یک ساب‌دامین بسازید (مثلاً <code>link.sae22.ir</code>) و <strong>Document Root</strong> آن را ببینید.</li>
+<li>زیپ را در همان پوشه آپلود و Extract کنید. بعد از Extract باید داخل Document Root این‌ها را ببینید: <code>index.html</code>، <code>api/</code>، <code>assets/</code>، <code>docs/</code>، <code>data/</code>، <code>redirect.php</code>، <code>.htaccess</code> — <strong>نه</strong> یک پوشه‌ی اضافه‌ی دیگر.</li>
+<li>«Show Hidden Files» را فعال کنید و مطمئن شوید <code>.htaccess</code> ریشه، <code>api/v1/.htaccess</code>، <code>api/lib/.htaccess</code> و <code>data/.htaccess</code> هستند.</li>
+<li>نشانی سایت را باز کنید؛ سپس <code>/api/tests.php</code> (تست واحد) و <code>/docs/tests.html</code> (تست قرارداد) را اجرا کنید.</li>
+</ol>
+<h2>۳. ساختار پوشه‌ها</h2>
+<pre><code>/ (Document Root)
+├─ index.html  stats.html  developers.html  redirect.php  .htaccess
+├─ assets/      استایل و جاوااسکریپت (sdk, common, صفحه‌ها)
+├─ api/
+│  ├─ lib/      هسته‌ی PHP (از بیرون بسته)
+│  ├─ v1/       نقطه‌ی ورود API + openapi.json
+│  └─ tests.php تست واحد
+├─ docs/        مستندات
+├─ tests/       تست‌های قرارداد (contract.js, run-node.js)
+├─ data/        keys.json  links.json  rate/ (از بیرون بسته)
+└─ tools/       ابزارهای ساخت مستندات و OpenAPI
+</code></pre>
+<h2>۴. عیب‌یابی</h2>
+<table>
+<thead>
+<tr>
+<th>نشانه</th>
+<th>علت محتمل</th>
+<th>راه‌حل</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>۴۰۴ برای صفحه‌ی اصلی</td>
+<td>فایل‌ها داخل پوشه‌ی اضافه Extract شده‌اند</td>
+<td>همه را به Document Root منتقل (Move) کنید</td>
+</tr>
+<tr>
+<td>لینک <code>/s/abc</code> خطای 404 پیش‌فرض آپاچی می‌دهد</td>
+<td><code>.htaccess</code> ریشه نیست یا <code>AllowOverride</code> غیرفعال است</td>
+<td>فایل پنهان را بررسی کنید؛ از پشتیبانی هاست بخواهید <code>AllowOverride All</code> را فعال کند</td>
+</tr>
+<tr>
+<td>API خطای 404 می‌دهد (مثل <code>/api/v1/health</code>)</td>
+<td><code>api/v1/.htaccess</code> ناموجود</td>
+<td>آن را آپلود کنید</td>
+</tr>
+<tr>
+<td>همه‌ی درخواست‌های محافظت‌شده 401 <code>missing_api_key</code></td>
+<td>هاست هدر Authorization را حذف می‌کند</td>
+<td>SDK خودکار هدر <code>X-API-Key</code> را هم می‌فرستد؛ در curl از <code>-H &quot;X-API-Key: …&quot;</code> استفاده کنید</td>
+</tr>
+<tr>
+<td>خطای 500 <code>storage_unavailable</code></td>
+<td>پوشه‌ی <code>data</code> قابل نوشتن نیست</td>
+<td>مجوز پوشه‌ی <code>data</code> را 755 و مالک را کاربر cPanel قرار دهید</td>
+</tr>
+<tr>
+<td>صفحه‌ی سفید PHP</td>
+<td>نسخه‌ی PHP قدیمی</td>
+<td>نسخه را ≥ 7.2 انتخاب کنید</td>
+</tr>
+<tr>
+<td>در مرورگر خطای CORS از سایت دیگر</td>
+<td>پاسخ هدر CORS ندارد (معمولاً به‌دلیل خطای 500)</td>
+<td>لاگ خطای cPanel را ببینید</td>
+</tr>
+</tbody></table>
+<h2>۵. پشتیبان‌گیری و نگهداری</h2>
+<ul>
+<li><strong>پشتیبان:</strong> تمام وضعیت سرویس در پوشه‌ی <code>data</code> است؛ کپی‌کردن همین پوشه کافی است.</li>
+<li><strong>پاک‌سازی:</strong> فایل‌های <code>data/rate/*.json</code> موقتی‌اند و بدون خطر قابل‌حذف هستند.</li>
+<li><strong>به‌روزرسانی:</strong> فایل‌های جدید را روی قبلی آپلود کنید؛ پوشه‌ی <code>data</code> را دست نزنید.</li>
+<li><strong>تغییر سقف‌ها:</strong> فقط <code>api/lib/config.php</code>.</li>
+<li><strong>ساخت دوباره‌ی مستندات:</strong> بعد از ویرایش فایل‌های <code>.md</code>، دستور <code>node tools/build_docs.js</code> (نیازمند <code>npm i marked</code>).</li>
+</ul>
+<h2>۶. چک‌لیست امنیتی قبل از ارائه</h2>
+<ul>
+<li><input disabled="" type="checkbox"> <code>data/.htaccess</code> و <code>api/lib/.htaccess</code> موجودند (آدرس <code>/data/keys.json</code> باید 403 بدهد).</li>
+<li><input disabled="" type="checkbox"> سایت با HTTPS باز می‌شود.</li>
+<li><input disabled="" type="checkbox"> فایل <code>api/tests.php</code> را اگر لازم نیست حذف کنید.</li>
+</ul>
+
+</article></div></main>
+<script src="../assets/linkshort-sdk.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+  // نشانی واقعی سایت را جایگزین {BASE} در نمونه‌کدها می‌کنیم
+  (function () {
+    var base = new URL('../', location.href).href.replace(/\/$/, '');
+    var a = document.getElementById('doc');
+    a.innerHTML = a.innerHTML.split('{BASE}').join(base);
+  })();
+</script>
+</body></html>

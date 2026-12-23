@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>آمار لینک — ShortLink</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="home">
+<main class="wrap">
+  <p><a href="index.html">← بازگشت</a></p>
+  <h1 id="title">آمار لینک</h1>
+  <div id="notice"></div>
+  <div id="content" hidden>
+    <table><tbody id="info"></tbody></table>
+    <h2>کلیک در ۳۰ روز اخیر</h2>
+    <div class="bars" id="bars"></div>
+    <div class="axis"><span id="from"></span><span id="to"></span></div>
+    <h2>منبع بازدید (Referrer)</h2>
+    <table><thead><tr><th>میزبان</th><th>کلیک</th></tr></thead><tbody id="refs"></tbody></table>
+    <p class="muted">برای حفظ حریم خصوصی، IP و مرورگر بازدیدکننده ذخیره نمی‌شود.</p>
+  </div>
+</main>
+<script src="assets/linkshort-sdk.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/stats.js"></script>
+</body></html>
