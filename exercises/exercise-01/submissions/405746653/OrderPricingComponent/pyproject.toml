@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "order-pricing-component"
+version = "1.0.0"
+description = "A reusable component for calculating order prices"
+requires-python = ">=3.8"
+
+[tool.setuptools.packages.find]
+include = ["order_pricing*"]
