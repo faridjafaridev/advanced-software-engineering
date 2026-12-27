@@ -1,0 +1,76 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*\.class
+
+# C extensions
+*.so
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+.ideas/
+*.egg-info/
+dist/
+build/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+logs/
+
+# Test coverage
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+
+# Environment files (keep .env.example but ignore actual .env)
+.env
+!.env.example
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Project specific
+data/
+*.db
+*.sqlite
+*.sqlite3
+service.log
+*.log
+
+# Python specific
+__pypackages__/
+.python-version
+
+# API documentation artifacts
+*.openapi.json
+
+# Performance and profiling
+profiling/
+.profiler
+
+# Cache
+cache/
+
+# Temporary files
+temp/
+tmp/
+
+# End of file
