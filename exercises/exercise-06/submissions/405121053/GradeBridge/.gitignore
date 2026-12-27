@@ -1,0 +1,13 @@
+info.local.txt
+report/
+bin/
+obj/
+*.dll
+*.exe
+*.tlb
+*.pdb
+*.snk
+.vs/
+*.user
+.env
+*.log
