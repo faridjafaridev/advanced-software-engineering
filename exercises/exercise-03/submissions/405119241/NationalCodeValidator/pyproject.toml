@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "national-code-validator"
+version = "1.0.0"
+description = "Reusable structural validator for Iranian national codes"
+requires-python = ">=3.9"
+
+[tool.setuptools.packages.find]
+include = ["national_code_validator*"]
