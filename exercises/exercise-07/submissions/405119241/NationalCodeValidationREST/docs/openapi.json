@@ -1,0 +1,160 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "National Code Validation API",
+    "description": "Checks the format of an Iranian national code using the component from Exercise 03. It checks exactly ten ASCII digits only. It does not check the checksum, registration or identity. The service does not store submitted codes.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Service"
+        ],
+        "summary": "Health",
+        "description": "Check that the web service is running.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/validations": {
+      "post": {
+        "tags": [
+          "Validation"
+        ],
+        "summary": "Validate national code format",
+        "description": "Check the format. No checksum, identity lookup or persistent storage.",
+        "operationId": "validate_national_code_validations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Validation completed. The code may be valid or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResult"
+                },
+                "examples": {
+                  "valid": {
+                    "value": {
+                      "is_valid": true,
+                      "message": "National code format is valid."
+                    }
+                  },
+                  "invalid": {
+                    "value": {
+                      "is_valid": false,
+                      "message": "National code must contain only digits from 0 to 9."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body does not match the API contract.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Send a JSON object containing only the string field \"code\"."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "type": "string",
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "HealthResponse"
+      },
+      "ValidationRequest": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "Candidate national code as text. Use fictional examples.",
+            "examples": [
+              "0123456789",
+              "123456789A"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "ValidationRequest"
+      },
+      "ValidationResult": {
+        "properties": {
+          "is_valid": {
+            "type": "boolean",
+            "title": "Is Valid",
+            "description": "Whether the two format rules are satisfied."
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Result or reason for format rejection."
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_valid",
+          "message"
+        ],
+        "title": "ValidationResult"
+      }
+    }
+  }
+}
