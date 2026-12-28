@@ -1,0 +1,124 @@
+openapi: 3.0.3
+info:
+  title: Meeting Room Booking Service
+  version: 1.0.0
+  description: REST web service for managing meeting rooms and bookings built with Python and Flask.
+servers:
+  - url: http://127.0.0.1:5000
+paths:
+  /health:
+    get:
+      summary: Service health check
+      responses:
+        '200':
+          description: Service is running
+  /rooms:
+    get:
+      summary: List all meeting rooms
+      responses:
+        '200':
+          description: List of rooms
+    post:
+      summary: Create a new meeting room
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, capacity]
+              properties:
+                name:
+                  type: string
+                capacity:
+                  type: integer
+      responses:
+        '201':
+          description: Room created
+        '400':
+          description: Invalid input
+  /bookings:
+    get:
+      summary: List bookings with optional filters
+      parameters:
+        - in: query
+          name: room_id
+          schema:
+            type: integer
+        - in: query
+          name: date
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of bookings
+    post:
+      summary: Create a new booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [room_id, booker_name, date, slot]
+              properties:
+                room_id:
+                  type: integer
+                booker_name:
+                  type: string
+                date:
+                  type: string
+                slot:
+                  type: string
+      responses:
+        '201':
+          description: Booking confirmed
+        '400':
+          description: Missing or invalid fields
+        '404':
+          description: Room not found
+        '409':
+          description: Time slot already booked
+  /bookings/{booking_id}:
+    get:
+      summary: Get booking details
+      parameters:
+        - in: path
+          name: booking_id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Booking details
+        '404':
+          description: Booking not found
+    delete:
+      summary: Delete a booking
+      parameters:
+        - in: path
+          name: booking_id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Booking deleted
+        '404':
+          description: Booking not found
+  /bookings/{booking_id}/cancel:
+    patch:
+      summary: Cancel an existing booking
+      parameters:
+        - in: path
+          name: booking_id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Booking cancelled
+        '400':
+          description: Already cancelled
+        '404':
+          description: Booking not found
