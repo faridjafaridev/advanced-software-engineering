@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<definitions
+    name="MovieService"
+    targetNamespace="http://cinema.example.com/movie"
+    xmlns="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:tns="http://cinema.example.com/movie"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+    <types>
+        <xsd:schema
+            targetNamespace="http://cinema.example.com/movie">
+
+            <xsd:element name="GetMovieRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="movieId" type="xsd:int"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="GetMovieResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="title" type="xsd:string"/>
+                        <xsd:element name="genre" type="xsd:string"/>
+                        <xsd:element name="duration" type="xsd:int"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="GetShowtimesRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="movieId" type="xsd:int"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="GetShowtimesResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element
+                            name="showtime"
+                            type="xsd:string"
+                            minOccurs="0"
+                            maxOccurs="unbounded"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="CheckAvailabilityRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="showtimeId" type="xsd:int"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="CheckAvailabilityResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="availableSeats" type="xsd:int"/>
+                        <xsd:element name="available" type="xsd:boolean"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+        </xsd:schema>
+    </types>
+
+    <message name="GetMovieInput">
+        <part name="parameters" element="tns:GetMovieRequest"/>
+    </message>
+
+    <message name="GetMovieOutput">
+        <part name="parameters" element="tns:GetMovieResponse"/>
+    </message>
+
+    <message name="GetShowtimesInput">
+        <part name="parameters" element="tns:GetShowtimesRequest"/>
+    </message>
+
+    <message name="GetShowtimesOutput">
+        <part name="parameters" element="tns:GetShowtimesResponse"/>
+    </message>
+
+    <message name="CheckAvailabilityInput">
+        <part name="parameters" element="tns:CheckAvailabilityRequest"/>
+    </message>
+
+    <message name="CheckAvailabilityOutput">
+        <part name="parameters" element="tns:CheckAvailabilityResponse"/>
+    </message>
+
+    <portType name="MovieServicePortType">
+
+        <operation name="GetMovie">
+            <input message="tns:GetMovieInput"/>
+            <output message="tns:GetMovieOutput"/>
+        </operation>
+
+        <operation name="GetShowtimes">
+            <input message="tns:GetShowtimesInput"/>
+            <output message="tns:GetShowtimesOutput"/>
+        </operation>
+
+        <operation name="CheckAvailability">
+            <input message="tns:CheckAvailabilityInput"/>
+            <output message="tns:CheckAvailabilityOutput"/>
+        </operation>
+
+    </portType>
+
+    <binding name="MovieServiceBinding"
+             type="tns:MovieServicePortType">
+
+        <soap:binding
+            style="document"
+            transport="http://schemas.xmlsoap.org/soap/http"/>
+
+        <operation name="GetMovie">
+            <soap:operation soapAction="GetMovie"/>
+            <input>
+                <soap:body use="literal"/>
+            </input>
+            <output>
+                <soap:body use="literal"/>
+            </output>
+        </operation>
+
+        <operation name="GetShowtimes">
+            <soap:operation soapAction="GetShowtimes"/>
+            <input>
+                <soap:body use="literal"/>
+            </input>
+            <output>
+                <soap:body use="literal"/>
+            </output>
+        </operation>
+
+        <operation name="CheckAvailability">
+            <soap:operation soapAction="CheckAvailability"/>
+            <input>
+                <soap:body use="literal"/>
+            </input>
+            <output>
+                <soap:body use="literal"/>
+            </output>
+        </operation>
+
+    </binding>
+
+    <service name="MovieService">
+        <port name="MovieServicePort"
+              binding="tns:MovieServiceBinding">
+
+            <soap:address
+                location="http://localhost:8080/movie-service"/>
+
+        </port>
+    </service>
+
+</definitions>
