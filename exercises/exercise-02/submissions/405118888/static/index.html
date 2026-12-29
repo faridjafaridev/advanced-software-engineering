@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trip planner</title>
+  <link rel="icon" href="/static/vendor/tabler-icons/plane-departure.svg">
+  <link rel="stylesheet" href="/static/vendor/backpack-ticket/ticket.css">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Trip planner</h1>
+    <form id="new-trip">
+      <input name="trip" placeholder="Name of the new trip" aria-label="Name of the new trip" maxlength="60" required>
+      <button>Add trip</button>
+    </form>
+  </header>
+  <p id="message" role="status"></p>
+  <main id="trips"></main>
+  <datalist id="cities"></datalist>
+
+  <template id="pass">
+    <article class="bpk-ticket bpk-ticket--with-notches">
+      <div class="main bpk-ticket__paper bpk-ticket__paper--with-notches bpk-ticket__main">
+        <div class="strip"><span class="icon departure"></span><h2 dir="auto"></h2></div>
+        <ol class="route"></ol>
+        <form class="new-stop">
+          <input name="city" list="cities" placeholder="Next city" aria-label="Next city" maxlength="60" required>
+          <label><input name="nights" type="number" min="1" max="60" value="1" required> nights</label>
+          <button>Add city</button>
+        </form>
+      </div>
+      <div class="punchline bpk-ticket__punchline" aria-hidden="true">
+        <div class="bpk-ticket__notch"></div>
+        <div class="bpk-ticket__notch"></div>
+      </div>
+      <div class="stub bpk-ticket__paper bpk-ticket__paper--with-notches bpk-ticket__stub">
+        <div class="strip"><span>Boarding pass</span><button class="delete" title="Delete trip"><span class="icon trash"></span></button></div>
+        <dl>
+          <div><dt>Trip</dt><dd class="number"></dd></div>
+          <div><dt>Cities</dt><dd class="city-count"></dd></div>
+          <div><dt>Nights</dt><dd class="night-count"></dd></div>
+        </dl>
+      </div>
+    </article>
+  </template>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
