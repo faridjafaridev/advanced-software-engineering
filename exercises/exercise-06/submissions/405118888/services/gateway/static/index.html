@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixel Adventure</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="importmap">{"imports": {"three": "/static/vendor/three.module.js"}}</script>
+</head>
+<body>
+  <canvas id="world"></canvas>
+  <div id="labels"></div>
+
+  <section id="hero-card" class="panel" hidden>
+    <strong id="hero-name"></strong>
+    <span id="hero-rank"></span>
+    <span id="hero-xp"></span>
+  </section>
+
+  <section id="bag" class="panel" aria-label="Bag" hidden></section>
+
+  <button id="prompt" hidden></button>
+  <div id="toasts" aria-live="polite"></div>
+
+  <button id="terminal-button" hidden aria-controls="terminal">Terminal <kbd>P</kbd></button>
+  <aside id="terminal" hidden aria-label="Service terminal">
+    <header>
+      <h2>Services</h2>
+      <button id="terminal-close" aria-label="Hide the terminal">Hide <kbd>P</kbd></button>
+    </header>
+    <ul id="service-list"></ul>
+    <ol id="log" tabindex="0" aria-label="Live log"></ol>
+    <form id="command-form">
+      <label for="command">&gt;</label>
+      <input id="command" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="stop battle">
+    </form>
+  </aside>
+
+  <section id="fight" class="panel" hidden>
+    <div class="fighter"><span id="hero-side"></span><div class="bar"><i id="hero-hp"></i></div></div>
+    <div class="fighter"><span id="monster-side"></span><div class="bar enemy"><i id="monster-hp"></i></div></div>
+    <p id="fight-text"></p>
+    <div class="row">
+      <button id="attack">Attack <kbd>1</kbd></button>
+      <button id="block">Block <kbd>2</kbd></button>
+    </div>
+  </section>
+
+  <dialog id="dialog">
+    <h2 id="dialog-title"></h2>
+    <p id="dialog-text"></p>
+    <div id="dialog-items"></div>
+    <button id="dialog-close">Close</button>
+  </dialog>
+
+  <form id="start">
+    <h1>Pixel Adventure</h1>
+    <p>Mine ores, craft a sword, trade in the shop and fight in the arena.</p>
+    <label for="name">Your name</label>
+    <input id="name" maxlength="20" required autocomplete="off">
+    <button id="play" disabled>Loading...</button>
+    <small>Walk with WASD, the arrow keys or the mouse. Press E to do things.</small>
+  </form>
+
+  <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>

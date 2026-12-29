@@ -1,0 +1,3 @@
+- 3D models: KayKit by Kay Lousberg (www.kaylousberg.com), CC0. Packs used: Medieval Hexagon, Adventurers, Skeletons, Dungeon Remastered.
+- 3D engine: three.js, MIT licence, see `vendor/three-LICENSE.txt`.
+- Font: Fredoka, SIL Open Font License, see `vendor/fredoka-LICENSE.txt`.
