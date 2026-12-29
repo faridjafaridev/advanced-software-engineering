@@ -1,0 +1,60 @@
+@font-face { font-family: B612; font-weight: 400; src: url(vendor/b612/b612-latin-400-normal.woff2); }
+@font-face { font-family: B612; font-weight: 700; src: url(vendor/b612/b612-latin-700-normal.woff2); }
+@font-face { font-family: Thermal; src: url(vendor/thermal-font/ThermalTicket-Regular.ttf); }
+@font-face { font-family: "Thermal Wide"; src: url(vendor/thermal-font/ThermalTicket-Wide.ttf); }
+
+:root {
+  --page: #cfe3f2;
+  --page-text: #17305c;
+  --button: #1f4fa3;
+  --button-text: #ffffff;
+  --second: #17305c;
+  --second-text: #ffffff;
+  --field: #ffffff;
+  --field-text: #17305c;
+  --paper: #fdfdfb;
+  --print: #1f3a93;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; padding: 56px 40px 64px; min-height: 100vh; background: var(--page); color: var(--page-text); font: 16px/1.4 B612, Tahoma, sans-serif; display: grid; grid-template-columns: minmax(0, 400px) auto; justify-content: center; align-items: start; gap: 48px 96px; }
+h1 { margin: 0 0 36px; font-size: 2rem; }
+h2, p, ul { margin: 0; padding: 0; font-size: inherit; }
+ul { list-style: none; }
+
+form { display: grid; gap: 10px; margin-bottom: 36px; }
+form h2 { font-size: 1.15rem; }
+.row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.row input, .row select { flex: 1; }
+input, select, button { font: inherit; border: 0; border-radius: 6px; padding: 10px 14px; min-width: 0; }
+input, select { background: var(--field); color: var(--field-text); }
+button { justify-self: start; background: var(--button); color: var(--button-text); font-weight: 700; cursor: pointer; }
+.second { background: var(--second); color: var(--second-text); }
+:focus-visible { outline: 3px solid var(--page-text); outline-offset: 2px; }
+fieldset { border: 0; margin: 6px 0; padding: 0; min-width: 0; }
+legend { float: left; margin-right: 16px; padding: 0; }
+#shared { display: flex; flex-wrap: wrap; gap: 6px 16px; min-height: 1.4em; }
+#shared label { display: flex; align-items: center; gap: 7px; }
+#shared input { width: 18px; height: 18px; margin: 0; accent-color: var(--second); }
+#message { margin-top: 16px; font-weight: 700; min-height: 1.4em; }
+
+/* The receipt is 36 characters wide. Each character is half as wide as the font size. */
+.receipt { --size: 24px; --paper-tint: color-mix(in srgb, var(--paper) 55%, transparent); width: calc(var(--size) * 18 + 60px); padding: 34px 30px 44px; color: var(--print); font: var(--size)/1.17 Thermal, Tahoma, monospace; text-transform: uppercase; overflow-wrap: anywhere;
+  background: linear-gradient(var(--paper-tint), var(--paper-tint)), url(vendor/paper/clean-gray-paper.png), var(--paper);
+  box-shadow: 0 2px 4px rgb(0 0 0 / .25), 0 14px 34px rgb(0 0 0 / .28); }
+.receipt h2, .center { text-align: center; }
+.wide { font-family: "Thermal Wide", Tahoma, monospace; font-weight: 400; line-height: 1.5; -webkit-text-stroke: .6px; }
+.line { display: flex; justify-content: space-between; gap: 1em; }
+.line span:last-child { flex: none; }
+.detail { padding-left: 1em; }
+.gap { margin-top: 1.17em; }
+hr { color: inherit; border: 0; margin: 0; height: 1.17em; overflow: hidden; }
+hr::before { content: "------------------------------------"; }
+hr.double::before { content: "===================================="; }
+
+@media (max-width: 960px) {
+  body { grid-template-columns: minmax(0, 492px); padding: 28px 14px 48px; }
+}
+@media (max-width: 520px) {
+  .receipt { --size: 18px; width: 100%; max-width: 362px; padding: 24px 19px 32px; justify-self: center; }
+}
