@@ -1,11 +1,36 @@
-# Exercises
+نام و نام خانوادگی: امیرحسین هدایت زاده
+شماره‌ی دانشجویی: 405119267
+زبان برنامه‌نویسی و نسخه: pyhton
+روش اجرای برنامه: 
 
-Place each assignment in its own numbered directory, for example:
+نام پروژه: Simple Calculator
 
-```text
-exercise-01/
-├── README.md
-└── src/
-```
+زبان: Python
+Framework: Flask
+نحوه کار:
+- دریافت دو عدد از کاربر
+- ارسال اعداد به Flask
+- انجام عملیات جمع
+- نمایش نتیجه در مرورگر
 
-Each exercise README should explain the goal, requirements, how to run the code, and the submission expectations. Add due dates and language or tool requirements when the instructor provides them.
+
+در این پروژه از فریم‌ورک Flask برای ساخت یک ماشین حساب تحت وب ساده استفاده شده است. کاربر دو عدد وارد می‌کند و با استفاده از مسیرهای تعریف‌شده در Flask، نتیجه جمع نمایش داده می‌شود
+
+
+اجرای پروژه
+
+نصب Framework
+ترمینال VS Code رو باز کن و دستور زیر رو بزن:
+python -m pip install flask
+داخل ترمینال بنویسید:
+python app.py
+
+
+اگر Flask درست نصب شده باشه، چیزی شبیه این می‌بینید:
+Running on http://127.0.0.1:5000
+
+
+ : باز کردن برنامه
+داخل مرورگر این آدرس رو باز کنید:
+
+http://127.0.0.1:5000
