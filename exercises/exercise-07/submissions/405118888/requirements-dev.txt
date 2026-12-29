@@ -1,0 +1,5 @@
+-r requirements.txt
+zeep>=4.3
+pytest>=8
+jdatetime>=5
+hijridate>=2.3

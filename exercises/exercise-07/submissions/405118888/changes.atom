@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Public Calendar Service changes</title>
+  <id>urn:public-calendar:changes</id>
+  <updated>2026-12-29T00:00:00Z</updated>
+  <author><name>Public Calendar Service</name></author>
+  <entry>
+    <title>Version 1.0</title>
+    <id>urn:public-calendar:changes:1.0</id>
+    <updated>2026-12-29T00:00:00Z</updated>
+    <summary>First version, with five operations. Namespace urn:public-calendar:v1.</summary>
+  </entry>
+</feed>
