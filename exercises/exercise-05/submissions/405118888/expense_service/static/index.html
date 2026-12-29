@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trip expenses</title>
+  <link rel="icon" href="/static/vendor/tabler-icons/receipt.svg">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <h1>Trip expenses</h1>
+    <form id="person-form">
+      <h2>People</h2>
+      <div class="row">
+        <input name="person" placeholder="Name" aria-label="Name" maxlength="30" required>
+        <button>Add</button>
+      </div>
+    </form>
+    <form id="expense-form">
+      <h2>New expense</h2>
+      <input name="what" placeholder="What was it for?" aria-label="What was it for?" maxlength="60" required>
+      <input name="amount" type="number" min="1" placeholder="Amount in toman" aria-label="Amount in toman" required>
+      <label class="row">Paid by <select name="payer" required></select></label>
+      <fieldset><legend>Shared by</legend><div id="shared"></div></fieldset>
+      <button>Add expense</button>
+    </form>
+    <div class="row">
+      <button class="second" id="refresh">Calculate again</button>
+      <button class="second" id="clear">Start a new trip</button>
+    </div>
+    <p id="message" role="status"></p>
+  </main>
+
+  <article class="receipt" aria-label="Receipt">
+    <h2 class="wide">Trip expenses</h2>
+    <p class="center" id="people"></p>
+    <p class="line gap"><span id="date"></span><span id="time"></span></p>
+    <hr>
+    <p class="line"><span>Item</span><span>Toman</span></p>
+    <hr>
+    <ul id="expenses"></ul>
+    <hr>
+    <p class="line"><span>Items</span><span id="count"></span></p>
+    <p class="line wide"><span>Total</span><span id="total"></span></p>
+    <hr class="double">
+    <h2 class="wide gap">Who pays whom</h2>
+    <ul id="transfers" class="gap"></ul>
+    <hr class="gap">
+    <p class="center gap">*** Have a good trip ***</p>
+  </article>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
