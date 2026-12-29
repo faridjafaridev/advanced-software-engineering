@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- the same service in WSDL 2.0 -->
+<description
+    targetNamespace="urn:public-calendar:v1"
+    xmlns="http://www.w3.org/ns/wsdl"
+    xmlns:cal="urn:public-calendar:v1"
+    xmlns:wsoap="http://www.w3.org/ns/wsdl/soap">
+
+  <documentation>Converts dates between the Gregorian, Persian and Islamic calendars and does working-day arithmetic.</documentation>
+
+  <types>
+    <xs:schema targetNamespace="urn:public-calendar:v1"
+               xmlns:cal="urn:public-calendar:v1"
+               xmlns:xs="http://www.w3.org/2001/XMLSchema"
+               elementFormDefault="qualified">
+
+      <!-- shared types -->
+      <xs:simpleType name="CalendarName">
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="GREGORIAN"/>
+          <xs:enumeration value="PERSIAN"/>
+          <xs:enumeration value="ISLAMIC"/>
+        </xs:restriction>
+      </xs:simpleType>
+
+      <xs:simpleType name="Weekday">
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="MONDAY"/>
+          <xs:enumeration value="TUESDAY"/>
+          <xs:enumeration value="WEDNESDAY"/>
+          <xs:enumeration value="THURSDAY"/>
+          <xs:enumeration value="FRIDAY"/>
+          <xs:enumeration value="SATURDAY"/>
+          <xs:enumeration value="SUNDAY"/>
+        </xs:restriction>
+      </xs:simpleType>
+
+      <xs:simpleType name="DayStatus">
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="WORKING_DAY"/>
+          <xs:enumeration value="WEEKEND"/>
+          <xs:enumeration value="HOLIDAY"/>
+        </xs:restriction>
+      </xs:simpleType>
+
+      <xs:simpleType name="WorkingDayCount">
+        <xs:restriction base="xs:int">
+          <xs:minInclusive value="1"/>
+          <xs:maxInclusive value="10000"/>
+        </xs:restriction>
+      </xs:simpleType>
+
+      <xs:complexType name="CalendarDate">
+        <xs:sequence>
+          <xs:element name="calendar" type="cal:CalendarName"/>
+          <xs:element name="year" type="xs:int"/>
+          <xs:element name="month" type="xs:int"/>
+          <xs:element name="day" type="xs:int"/>
+        </xs:sequence>
+      </xs:complexType>
+
+      <!-- which days the caller does not work -->
+      <xs:complexType name="WorkingCalendar">
+        <xs:sequence>
+          <xs:element name="weekendDay" type="cal:Weekday" minOccurs="0" maxOccurs="7"/>
+          <xs:element name="holiday" type="cal:CalendarDate" minOccurs="0" maxOccurs="1000"/>
+        </xs:sequence>
+      </xs:complexType>
+
+      <xs:complexType name="ErrorMessage">
+        <xs:sequence>
+          <xs:element name="message" type="xs:string"/>
+        </xs:sequence>
+      </xs:complexType>
+
+      <!-- one request and one response per operation -->
+      <xs:element name="ConvertDate">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="date" type="cal:CalendarDate"/>
+            <xs:element name="targetCalendar" type="cal:CalendarName"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ConvertDateResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="date" type="cal:CalendarDate"/>
+            <xs:element name="weekday" type="cal:Weekday"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+
+      <xs:element name="GetDateDetails">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="date" type="cal:CalendarDate"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetDateDetailsResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="weekday" type="cal:Weekday"/>
+            <xs:element name="monthName" type="xs:string"/>
+            <xs:element name="daysInMonth" type="xs:int"/>
+            <xs:element name="dayOfYear" type="xs:int"/>
+            <xs:element name="leapYear" type="xs:boolean"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+
+      <xs:element name="CheckWorkingDay">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="date" type="cal:CalendarDate"/>
+            <xs:element name="workingCalendar" type="cal:WorkingCalendar"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="CheckWorkingDayResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="workingDay" type="xs:boolean"/>
+            <xs:element name="status" type="cal:DayStatus"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+
+      <xs:element name="CountWorkingDays">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="startDate" type="cal:CalendarDate"/>
+            <xs:element name="endDate" type="cal:CalendarDate"/>
+            <xs:element name="workingCalendar" type="cal:WorkingCalendar"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="CountWorkingDaysResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="workingDays" type="xs:int"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+
+      <xs:element name="CalculateDeadline">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="startDate" type="cal:CalendarDate"/>
+            <xs:element name="workingDays" type="cal:WorkingDayCount"/>
+            <xs:element name="workingCalendar" type="cal:WorkingCalendar"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="CalculateDeadlineResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="deadline" type="cal:CalendarDate"/>
+            <xs:element name="weekday" type="cal:Weekday"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+
+      <!-- faults -->
+      <xs:element name="InvalidDate" type="cal:ErrorMessage"/>
+      <xs:element name="DateOutOfRange" type="cal:ErrorMessage"/>
+      <xs:element name="InvalidPeriod" type="cal:ErrorMessage"/>
+      <xs:element name="InvalidWorkingCalendar" type="cal:ErrorMessage"/>
+    </xs:schema>
+  </types>
+
+  <interface name="calendarInfo">
+    <fault name="InvalidDateFault" element="cal:InvalidDate"/>
+    <fault name="DateOutOfRangeFault" element="cal:DateOutOfRange"/>
+    <fault name="InvalidPeriodFault" element="cal:InvalidPeriod"/>
+    <fault name="InvalidWorkingCalendarFault" element="cal:InvalidWorkingCalendar"/>
+
+    <operation name="ConvertDate" pattern="http://www.w3.org/ns/wsdl/in-out">
+      <input messageLabel="In" element="cal:ConvertDate"/>
+      <output messageLabel="Out" element="cal:ConvertDateResponse"/>
+      <outfault messageLabel="Out" ref="cal:InvalidDateFault"/>
+      <outfault messageLabel="Out" ref="cal:DateOutOfRangeFault"/>
+    </operation>
+
+    <operation name="GetDateDetails" pattern="http://www.w3.org/ns/wsdl/in-out">
+      <input messageLabel="In" element="cal:GetDateDetails"/>
+      <output messageLabel="Out" element="cal:GetDateDetailsResponse"/>
+      <outfault messageLabel="Out" ref="cal:InvalidDateFault"/>
+      <outfault messageLabel="Out" ref="cal:DateOutOfRangeFault"/>
+    </operation>
+
+    <operation name="CheckWorkingDay" pattern="http://www.w3.org/ns/wsdl/in-out">
+      <input messageLabel="In" element="cal:CheckWorkingDay"/>
+      <output messageLabel="Out" element="cal:CheckWorkingDayResponse"/>
+      <outfault messageLabel="Out" ref="cal:InvalidDateFault"/>
+      <outfault messageLabel="Out" ref="cal:DateOutOfRangeFault"/>
+      <outfault messageLabel="Out" ref="cal:InvalidWorkingCalendarFault"/>
+    </operation>
+
+    <operation name="CountWorkingDays" pattern="http://www.w3.org/ns/wsdl/in-out">
+      <input messageLabel="In" element="cal:CountWorkingDays"/>
+      <output messageLabel="Out" element="cal:CountWorkingDaysResponse"/>
+      <outfault messageLabel="Out" ref="cal:InvalidDateFault"/>
+      <outfault messageLabel="Out" ref="cal:DateOutOfRangeFault"/>
+      <outfault messageLabel="Out" ref="cal:InvalidPeriodFault"/>
+      <outfault messageLabel="Out" ref="cal:InvalidWorkingCalendarFault"/>
+    </operation>
+
+    <operation name="CalculateDeadline" pattern="http://www.w3.org/ns/wsdl/in-out">
+      <input messageLabel="In" element="cal:CalculateDeadline"/>
+      <output messageLabel="Out" element="cal:CalculateDeadlineResponse"/>
+      <outfault messageLabel="Out" ref="cal:InvalidDateFault"/>
+      <outfault messageLabel="Out" ref="cal:DateOutOfRangeFault"/>
+      <outfault messageLabel="Out" ref="cal:InvalidWorkingCalendarFault"/>
+    </operation>
+  </interface>
+
+  <binding name="calendarSoapBinding" interface="cal:calendarInfo"
+           type="http://www.w3.org/ns/wsdl/soap"
+           wsoap:version="1.1"
+           wsoap:protocol="http://www.w3.org/2006/01/soap11/bindings/HTTP/">
+    <operation ref="cal:ConvertDate" wsoap:action="urn:public-calendar:v1:ConvertDate"/>
+    <operation ref="cal:GetDateDetails" wsoap:action="urn:public-calendar:v1:GetDateDetails"/>
+    <operation ref="cal:CheckWorkingDay" wsoap:action="urn:public-calendar:v1:CheckWorkingDay"/>
+    <operation ref="cal:CountWorkingDays" wsoap:action="urn:public-calendar:v1:CountWorkingDays"/>
+    <operation ref="cal:CalculateDeadline" wsoap:action="urn:public-calendar:v1:CalculateDeadline"/>
+  </binding>
+
+  <service name="calendarService" interface="cal:calendarInfo">
+    <endpoint name="calendarEndpoint" binding="cal:calendarSoapBinding"
+              address="SERVICE_ADDRESS"/>
+  </service>
+</description>
