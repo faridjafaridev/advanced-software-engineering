@@ -1,11 +1,36 @@
-# Exercises
+نام و نام خانوادگی: امیرحسین هدایت زاده
+شمارهی دانشجویی: 405119267
+زبان برنامهنویسی و نسخه: pyhton
+روش اجرای برنامه: 
+نام پروژه: Inventory Management System
 
-Place each assignment in its own numbered directory, for example:
+زبان: Python
+Software Component: InventoryComponent
+Framework: ندارد
+کتابخانه اضافی: ندارد
+نحوه کار:
+- اضافه کردن موجودی کالا
+- کاهش موجودی کالا
+- نمایش موجودی فعلی
+- بررسی کافی بودن موجودی قبل از کاهش
+- خروج از برنامه
 
-```text
-exercise-01/
-├── README.md
-└── src/
-```
+در این پروژه یک سیستم ساده مدیریت موجودی کالا با زبان  پایتون طراحی شده است. در این برنامه یک مؤلفه نرم‌افزاری مستقل به نام مخزن مولفه پیاده‌سازی شده که وظیفه نگهداری، افزایش، کاهش و نمایش موجودی کالا را بر عهده دارد. برنامه اصلی از طریق متدهای این مؤلفه با آن ارتباط برقرار می‌کند. این مؤلفه به‌صورت یک کلاس مستقل طراحی شده و قابلیت استفاده مجدد در سایر برنامه‌ها را نیز دارد
 
-Each exercise README should explain the goal, requirements, how to run the code, and the submission expectations. Add due dates and language or tool requirements when the instructor provides them.
+
+داخل ترمینال VS Code بنویسید:
+
+python main.py
+
+
+خروجی مورد انتظار:
+1. Add stock
+2. Remove stock
+3. Show stock
+4. Exit
+Choose an option: 1
+Enter amount: 10
+Stock added.
+
+Choose an option: 3
+Current stock: 10
